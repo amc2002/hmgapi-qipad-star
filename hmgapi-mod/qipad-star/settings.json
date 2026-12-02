@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "settings": [
+    {
+      "key": "timer",
+      "type": "toggle",
+      "default": false,
+      "title": "Turn the pad off after a while",
+      "apply": "live",
+      "description": "When a press of the steering wheel star switches the pad on, the pad switches itself off again after the minutes below. Only star presses start the timer; a press that switches the pad off cancels it. A change counts from the next press."
+    },
+    {
+      "key": "timer_minutes",
+      "type": "number",
+      "default": 30,
+      "title": "Minutes (0-60)",
+      "apply": "live",
+      "description": "How long the pad stays on after a star press switches it on. 0 means no timer; more than 60 counts as 60; left empty, 30."
+    }
+  ]
+}

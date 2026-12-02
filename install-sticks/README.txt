@@ -1,6 +1,6 @@
 Ready-to-copy install stick for the mod.
 
-hmgapi-qipad-star-2.0.1  The HMG-API mod "Qi Pad Star Button" (qipad-star): the "Qi pad on/off"
+hmgapi-qipad-star-2.1.0  The HMG-API mod "Qi Pad Star Button" (qipad-star): the "Qi pad on/off"
                        choice in the star lists and the listener that switches the pad, in
                        one mod. Copy its HMGAPI folder to the top of a USB stick and install
                        it from the HMG-API app (Check USB updates). Its own README.txt has

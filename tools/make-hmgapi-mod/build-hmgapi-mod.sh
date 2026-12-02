@@ -5,7 +5,7 @@
 #       -> dist/hmgapi-qipad-star-<version>/HMGAPI/updates/qipad-star-<version>.zip
 #          dist/hmgapi-qipad-star-<version>/README.txt
 #
-# The package holds mod.json and svc/stard.sh from hmgapi-mod/qipad-star, and lib/stard.jar,
+# The package holds mod.json, settings.json and svc/stard.sh from hmgapi-mod/qipad-star, and lib/stard.jar,
 # the listener compiled here from src/.
 #
 # <sdk dir>   the unpacked HMG-API mod SDK (hmgapi-mod-sdk-<version>.zip from an HMG-API
@@ -67,8 +67,8 @@ PY=$(find_python) || die "Python 3 is needed (python or python3)"
 [ -f "$KEY.pub" ] || die "no public key at $KEY.pub"
 KEY=$(cd "$(dirname "$KEY")" && pwd -P)/$(basename "$KEY")
 inside_repo "$KEY" && die "the signing key must be kept outside the repository ($KEY is inside it)"
-EXTRA=$(cd "$MOD" && find . -mindepth 1 ! -path ./mod.json ! -path ./svc ! -path ./svc/stard.sh | head -n 1)
-[ -z "$EXTRA" ] || die "hmgapi-mod/$ID must hold only mod.json and svc/stard.sh (found ${EXTRA#./}); nothing else belongs in the package"
+EXTRA=$(cd "$MOD" && find . -mindepth 1 ! -path ./mod.json ! -path ./settings.json ! -path ./svc ! -path ./svc/stard.sh | head -n 1)
+[ -z "$EXTRA" ] || die "hmgapi-mod/$ID must hold only mod.json, settings.json and svc/stard.sh (found ${EXTRA#./}); nothing else belongs in the package"
 
 JAR=$(native_path "$SDK/lib/hmgapi-engine.jar")
 VERSION=$(mod_field version)
@@ -88,6 +88,7 @@ java -cp "$(native_path "$DX_JAR")" com.android.dx.command.Main --dex --min-sdk-
 
 # sign a copy of the mod, zip it, then check the zip itself the way HMG-API will
 cp "$MOD/mod.json" "$WORK/$ID/"
+cp "$MOD/settings.json" "$WORK/$ID/"
 cp "$MOD/svc/stard.sh" "$WORK/$ID/svc/"
 java -cp "$JAR" hmgapi.engine.Signing sign "$(native_path "$WORK/$ID")" "$(native_path "$KEY")" >/dev/null
 "$PY" "$(native_path "$HERE/make_zip.py")" "$(native_path "$WORK/$ID")" "$(native_path "$WORK/$ID-$VERSION.zip")"

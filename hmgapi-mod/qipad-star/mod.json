@@ -1,7 +1,7 @@
 {
   "id": "qipad-star",
   "name": "Qi Pad Star Button",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "hmgapi": ">=1.0.0",
   "authors": ["amc2002"],
   "license": "AGPL-3.0",

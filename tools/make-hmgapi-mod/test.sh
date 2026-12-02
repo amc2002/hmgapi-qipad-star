@@ -15,7 +15,7 @@ ROOT=$(cd "$HERE/../.." && pwd)
 cd "$ROOT" || exit 1
 
 MOD=hmgapi-mod/qipad-star
-VERSION=2.0.1
+VERSION=2.1.0
 FAILS=0
 PY=$(find_python) || { echo "FAIL a working Python 3 (python or python3) is needed"; exit 1; }
 
@@ -121,6 +121,16 @@ PYEOF
 # ---- the service script, as far as it can be checked off the car
 check_script() {
     S=$MOD/svc/stard.sh
+    check "settings.json: version 1, the timer toggle (off) and its minutes (30), both applied live" "$PY" -c '
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+s = {x.get("key"): x for x in d.get("settings", [])}
+t, m = s.get("timer", {}), s.get("timer_minutes", {})
+ok = (d.get("version") == 1 and list(s) == ["timer", "timer_minutes"]
+      and t.get("type") == "toggle" and t.get("default") is False and t.get("apply") == "live"
+      and m.get("type") == "number" and m.get("default") == 30 and m.get("apply") == "live"
+      and all(x.get("title") for x in s.values()))
+sys.exit(0 if ok else 1)' "$(native_path "$ROOT/$MOD/settings.json")"
     check "svc/stard.sh exists and starts with #!/system/bin/sh" [ "$(sed -n 1p "$S" 2>/dev/null)" = "#!/system/bin/sh" ]
     check "svc/stard.sh has no CR byte (the head unit's shell needs LF)" has_not "$S" "$(printf '\r')"
     check "svc/stard.sh passes the shell's syntax check" sh -n "$S"
@@ -179,7 +189,7 @@ check_build() {
 
     # Python's zipfile, not unzip: unzip is not on every Windows shell.
     ENTRIES=$("$PY" -c 'import sys, zipfile; print("\n".join(zipfile.ZipFile(sys.argv[1]).namelist()))' "$(native_path "$ZIP")" 2>/dev/null | tr -d '\r' | LC_ALL=C sort | tr '\n' ' ')
-    check "the zip holds exactly: manifest.json, signature, lib/stard.jar, mod.json, svc/stard.sh" [ "$ENTRIES" = "META-HMGAPI/manifest.json META-HMGAPI/signature lib/stard.jar mod.json svc/stard.sh " ]
+    check "the zip holds exactly: manifest.json, signature, lib/stard.jar, mod.json, settings.json, svc/stard.sh" [ "$ENTRIES" = "META-HMGAPI/manifest.json META-HMGAPI/signature lib/stard.jar mod.json settings.json svc/stard.sh " ]
     check "its entries are sorted, dated 2026-01-01 00:00:00, mode 0644, with no folder entries" "$PY" -c '
 import sys, zipfile
 i = zipfile.ZipFile(sys.argv[1]).infolist()
@@ -192,6 +202,7 @@ sys.exit(0 if ok else 1)' "$(native_path "$ZIP")"
     "$PY" -m zipfile -e "$(native_path "$ZIP")" "$(native_path "$T/unz")" 2>/dev/null
     check "mod.json in the zip is byte-identical to the source" cmp "$T/unz/mod.json" "$ROOT/$MOD/mod.json"
     check "svc/stard.sh in the zip is byte-identical to the source" cmp "$T/unz/svc/stard.sh" "$ROOT/$MOD/svc/stard.sh"
+    check "settings.json in the zip is byte-identical to the source" cmp "$T/unz/settings.json" "$ROOT/$MOD/settings.json"
     check "lib/stard.jar holds a classes.dex with the listener's star-choice check and the pad timer" "$PY" -c '
 import sys, zipfile
 dex = zipfile.ZipFile(sys.argv[1]).read("classes.dex")
