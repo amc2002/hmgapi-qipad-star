@@ -192,10 +192,10 @@ sys.exit(0 if ok else 1)' "$(native_path "$ZIP")"
     "$PY" -m zipfile -e "$(native_path "$ZIP")" "$(native_path "$T/unz")" 2>/dev/null
     check "mod.json in the zip is byte-identical to the source" cmp "$T/unz/mod.json" "$ROOT/$MOD/mod.json"
     check "svc/stard.sh in the zip is byte-identical to the source" cmp "$T/unz/svc/stard.sh" "$ROOT/$MOD/svc/stard.sh"
-    check "lib/stard.jar holds a classes.dex with the listener's star-choice check" "$PY" -c '
+    check "lib/stard.jar holds a classes.dex with the listener's star-choice check and the pad timer" "$PY" -c '
 import sys, zipfile
 dex = zipfile.ZipFile(sys.argv[1]).read("classes.dex")
-ok = dex[:4] == b"dex\n" and all(s in dex for s in (b"persist.sys.key.swrccustom", b"pad left alone", b"qipad/star/StarDaemon"))
+ok = dex[:4] == b"dex\n" and all(s in dex for s in (b"persist.sys.key.swrccustom", b"pad left alone", b"qipad/star/StarDaemon", b"setting-get", b"timer dropped"))
 sys.exit(0 if ok else 1)' "$(native_path "$T/unz/lib/stard.jar")"
     check "the manifest names qipad-star, $VERSION and the printed UUID" "$PY" -c '
 import json, sys

@@ -20,6 +20,9 @@ import java.util.Date;
  * setter 130 on com.hkmc.micom.usm, then reads it back. In dry mode it only logs what it
  * would write. With any other star choice the pad is left alone.
  *
+ * Timer (2.1.0): when a press switches the pad on and the mod's settings turn the timer on, a countdown switches it
+ * off after the set minutes (PadTimer has the rules); a press that switches it off cancels the countdown.
+ *
  * Arguments: DEVICE_NAME KEY_CODE MAX_PRESS_MS COOLDOWN_MS MODE(dry|live) STAR_ACTION
  *
  * Written for this project from the Linux input_event layout; no code taken from elsewhere.
@@ -113,33 +116,112 @@ public final class StarDaemon {
         }
     }
 
+    // Every pad read and write, from a press or from the timer, holds this lock: one writer at a time.
+    private static final Object PAD = new Object();
+    private static final PadTimer.Countdown COUNTDOWN = new PadTimer.Countdown();
+    private static final String HMGAPID = "hmgapid";
+    private static final String MOD_ID = "qipad-star";
+    private static final long TIMER_STEP_MS = 15_000L;
+
     private static void toggle(long held, boolean live) {
-        String raw = run(SERVICE_BIN, "call", SERVICE, GETTER);
-        int before = decode(raw);
-        if (before != 1 && before != 2) {
-            log("press (" + held + " ms): pad read gave no 1 or 2, nothing written. raw: " + oneLine(raw));
-            return;
+        synchronized (PAD) {
+            String raw = run(SERVICE_BIN, "call", SERVICE, GETTER);
+            int before = decode(raw);
+            if (before != 1 && before != 2) {
+                log("press (" + held + " ms): pad read gave no 1 or 2, nothing written. raw: " + oneLine(raw));
+                return;
+            }
+            int target = before == 1 ? 2 : 1;
+            if (!live) {
+                log("press (" + held + " ms): pad is " + name(before) + ", would write " + target
+                        + " (" + name(target) + "). DRY RUN, nothing written");
+                afterPress(target, live);
+                return;
+            }
+            Written w = write(target);
+            log("press (" + held + " ms): pad " + name(before) + " -> wrote " + target + " -> reads "
+                    + name(w.after) + " after " + w.waited + " ms" + (w.after == target ? "" : "  MISMATCH")
+                    + ". reply: " + oneLine(w.reply));
+            if (w.after == target || target == 1) afterPress(target, live);
         }
-        int target = before == 1 ? 2 : 1;
-        if (!live) {
-            log("press (" + held + " ms): pad is " + name(before) + ", would write " + target
-                    + " (" + name(target) + "). DRY RUN, nothing written");
-            return;
-        }
-        String reply = run(SERVICE_BIN, "call", SERVICE, SETTER, "i32", Integer.toString(target));
+    }
+
+    /** The result of one write: what the getter read afterwards, how long it waited, the service's reply. */
+    private static final class Written {
+        int after = -1;
+        long waited;
+        String reply;
+    }
+
+    private static Written write(int target) {
+        Written w = new Written();
+        w.reply = run(SERVICE_BIN, "call", SERVICE, SETTER, "i32", Integer.toString(target));
         // The getter reports the new value only after the car has confirmed it (seen on the
         // car: an immediate read still shows the old value). Re-read for up to 3 seconds.
-        int after = -1;
-        long waited = 0;
         for (int i = 0; i < 12; i++) {
             sleep(250);
-            waited += 250;
-            after = decode(run(SERVICE_BIN, "call", SERVICE, GETTER));
-            if (after == target) break;
+            w.waited += 250;
+            w.after = decode(run(SERVICE_BIN, "call", SERVICE, GETTER));
+            if (w.after == target) break;
         }
-        log("press (" + held + " ms): pad " + name(before) + " -> wrote " + target + " -> reads "
-                + name(after) + " after " + waited + " ms" + (after == target ? "" : "  MISMATCH")
-                + ". reply: " + oneLine(reply));
+        return w;
+    }
+
+    /** A press switched the pad on (2): start the timer the settings ask for. Off (1): cancel a running one. */
+    private static void afterPress(int target, boolean live) {
+        if (target == 1) {
+            if (COUNTDOWN.isRunning()) {
+                COUNTDOWN.cancel();
+                log("timer: cancelled");
+            }
+            return;
+        }
+        int minutes = PadTimer.minutes(run(HMGAPID, "setting-get", MOD_ID));
+        if (minutes == 0) {
+            if (COUNTDOWN.isRunning()) COUNTDOWN.cancel();
+            return;
+        }
+        final long token = COUNTDOWN.start();
+        final long due = System.currentTimeMillis() + minutes * 60_000L;
+        final boolean liveTimer = live;
+        log("timer: pad off in " + minutes + " min");
+        Thread t = new Thread(new Runnable() {
+            @Override public void run() { countdown(token, due, liveTimer); }
+        }, "qipad-timer");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** Waits for the due time by the wall clock, checking at least every 15 s, then switches the pad off if allowed. */
+    private static void countdown(long token, long due, boolean live) {
+        while (true) {
+            if (!COUNTDOWN.isCurrent(token)) return;
+            long left = due - System.currentTimeMillis();
+            if (left <= 0) break;
+            sleep(Math.min(left, TIMER_STEP_MS));
+        }
+        synchronized (PAD) {
+            if (!COUNTDOWN.isCurrent(token)) return;
+            COUNTDOWN.cancel();
+            long now = System.currentTimeMillis();
+            if (PadTimer.tooLate(due, now)) {
+                log("timer dropped (" + (now - due) / 1000 + " s late: the head unit slept or the car was off), pad left alone");
+                return;
+            }
+            String raw = run(SERVICE_BIN, "call", SERVICE, GETTER);
+            int before = decode(raw);
+            if (!PadTimer.shouldSwitchOff(before)) {
+                log("timer: pad already off, left alone" + (before == 1 ? "" : ". raw: " + oneLine(raw)));
+                return;
+            }
+            if (!live) {
+                log("timer: pad is on, would write 1 (off). DRY RUN, nothing written");
+                return;
+            }
+            Written w = write(1);
+            log("timer: pad on -> wrote 1 -> reads " + name(w.after) + " after " + w.waited + " ms"
+                    + (w.after == 1 ? "" : "  MISMATCH") + ". reply: " + oneLine(w.reply));
+        }
     }
 
     /**
