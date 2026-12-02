@@ -67,7 +67,8 @@ public final class StarDaemon {
         log("start: " + deviceName + " = " + path + ", key " + keyCode + ", short press under "
                 + maxPressMs + " ms, pause " + cooldownMs + " ms, "
                 + (live ? "LIVE (writes)" : "DRY RUN (no writes)")
-                + ", only while the wheel star is set to " + starAction);
+                + (starAction.isEmpty() ? ", every short press (no star-choice check)"
+                        : ", only while the wheel star is set to " + starAction));
 
         try {
             listen(path, keyCode, maxPressMs, cooldownMs, live, starAction);
@@ -99,8 +100,8 @@ public final class StarDaemon {
                     continue;
                 }
                 // Asked at every press, so a change in Setup > Button counts from the next one.
-                String saved = run(GETPROP, STAR_PROP);
-                if (!isOurChoice(saved, starAction)) {
+                String saved = starAction.isEmpty() ? "" : run(GETPROP, STAR_PROP);
+                if (!starAllows(saved, starAction)) {
                     log("press (" + held + " ms): wheel star is set to \"" + oneLine(saved)
                             + "\", not Qi pad on/off; pad left alone");
                     continue;
@@ -110,7 +111,7 @@ public final class StarDaemon {
                     continue;
                 }
                 lastAction = t;
-                toggle(held, live);
+                toggle(held, live, timerAllowed(starAction));
             }
             // value 2 (autorepeat) is ignored.
         }
@@ -123,7 +124,7 @@ public final class StarDaemon {
     private static final String MOD_ID = "qipad-star";
     private static final long TIMER_STEP_MS = 15_000L;
 
-    private static void toggle(long held, boolean live) {
+    private static void toggle(long held, boolean live, boolean timer) {
         synchronized (PAD) {
             String raw = run(SERVICE_BIN, "call", SERVICE, GETTER);
             int before = decode(raw);
@@ -135,14 +136,14 @@ public final class StarDaemon {
             if (!live) {
                 log("press (" + held + " ms): pad is " + name(before) + ", would write " + target
                         + " (" + name(target) + "). DRY RUN, nothing written");
-                afterPress(target, live);
+                if (timer) afterPress(target, live);
                 return;
             }
             Written w = write(target);
             log("press (" + held + " ms): pad " + name(before) + " -> wrote " + target + " -> reads "
                     + name(w.after) + " after " + w.waited + " ms" + (w.after == target ? "" : "  MISMATCH")
                     + ". reply: " + oneLine(w.reply));
-            if (w.after == target || target == 1) afterPress(target, live);
+            if (timer && (w.after == target || target == 1)) afterPress(target, live);
         }
     }
 
@@ -229,6 +230,20 @@ public final class StarDaemon {
             log("timer: pad on -> wrote 1 -> reads " + name(w.after) + " after " + w.waited + " ms"
                     + (w.after == 1 ? "" : "  MISMATCH") + ". reply: " + oneLine(w.reply));
         }
+    }
+
+    /**
+     * Whether a short press goes on to the pad. With no wanted choice (the NEMESIS package, whose star stays on the
+     * car's Phone Projection setting) every short press counts; otherwise only the mod's own star choice does.
+     */
+    static boolean starAllows(String saved, String wanted) {
+        if (wanted == null || wanted.isEmpty()) return true;
+        return isOurChoice(saved, wanted);
+    }
+
+    /** The timer reads HMG-API's settings, so it runs only for the HMG-API mod (a wanted star choice is given). */
+    static boolean timerAllowed(String wanted) {
+        return wanted != null && !wanted.isEmpty();
     }
 
     /**

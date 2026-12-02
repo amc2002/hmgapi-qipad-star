@@ -37,6 +37,14 @@ public final class StarDaemonTest {
         check("...and an empty value is not ours either", !StarDaemon.isOurChoice("", ""));
         check("...and the same for a missing wanted choice (null)", !StarDaemon.isOurChoice(w, null));
 
+        // NEMESIS package (2.1.0): no star choice given means every short press counts, and no timer.
+        check("no wanted choice (NEMESIS package): every press counts", StarDaemon.starAllows("anything", ""));
+        check("...also with no saved value", StarDaemon.starAllows(null, ""));
+        check("...also when wanted is null", StarDaemon.starAllows("x", null));
+        check("with a wanted choice: only that choice counts", StarDaemon.starAllows(w, w) && !StarDaemon.starAllows("other", w));
+        check("no wanted choice: no timer", !StarDaemon.timerAllowed("") && !StarDaemon.timerAllowed(null));
+        check("with a wanted choice: the timer may run", StarDaemon.timerAllowed(w));
+
         System.exit(fails == 0 ? 0 : 1);
     }
 }
