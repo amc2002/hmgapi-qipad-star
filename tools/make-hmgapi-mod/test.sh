@@ -36,6 +36,7 @@ check_listener() {
     mkdir -p build/test-classes
     if javac --release 8 -encoding UTF-8 -d build/test-classes $(find src test -name '*.java') 2>build/test-classes/javac.log; then
         java -cp build/test-classes qipad.star.StarDaemonTest || FAILS=$((FAILS + 1))
+        java -cp build/test-classes qipad.star.PadTimerTest || FAILS=$((FAILS + 1))
     else
         echo "FAIL the listener and its tests compile (needs a JDK; see build/test-classes/javac.log)"
         FAILS=$((FAILS + 1))
