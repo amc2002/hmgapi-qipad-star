@@ -67,7 +67,7 @@ public final class StarDaemon {
         log("start: " + deviceName + " = " + path + ", key " + keyCode + ", short press under "
                 + maxPressMs + " ms, pause " + cooldownMs + " ms, "
                 + (live ? "LIVE (writes)" : "DRY RUN (no writes)")
-                + (starAction.isEmpty() ? ", every short press (no star-choice check)"
+                + (noChoice(starAction) ? ", every short press (no star-choice check)"
                         : ", only while the wheel star is set to " + starAction));
 
         try {
@@ -100,7 +100,7 @@ public final class StarDaemon {
                     continue;
                 }
                 // Asked at every press, so a change in Setup > Button counts from the next one.
-                String saved = starAction.isEmpty() ? "" : run(GETPROP, STAR_PROP);
+                String saved = noChoice(starAction) ? "" : run(GETPROP, STAR_PROP);
                 if (!starAllows(saved, starAction)) {
                     log("press (" + held + " ms): wheel star is set to \"" + oneLine(saved)
                             + "\", not Qi pad on/off; pad left alone");
@@ -237,13 +237,21 @@ public final class StarDaemon {
      * car's Phone Projection setting) every short press counts; otherwise only the mod's own star choice does.
      */
     static boolean starAllows(String saved, String wanted) {
-        if (wanted == null || wanted.isEmpty()) return true;
+        if (noChoice(wanted)) return true;
         return isOurChoice(saved, wanted);
+    }
+
+    /**
+     * No star choice to require: empty, or "-". The NEMESIS package passes "-", because an empty argument might not
+     * survive app_process on the way to main().
+     */
+    static boolean noChoice(String wanted) {
+        return wanted == null || wanted.isEmpty() || "-".equals(wanted);
     }
 
     /** The timer reads HMG-API's settings, so it runs only for the HMG-API mod (a wanted star choice is given). */
     static boolean timerAllowed(String wanted) {
-        return wanted != null && !wanted.isEmpty();
+        return !noChoice(wanted);
     }
 
     /**

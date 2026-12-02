@@ -4,12 +4,15 @@ Qi Pad Star Button. Test details for every version are in [docs/research.md](doc
 history of the NEMESIS package are in [docs/design.md](docs/design.md).
 
 ## NEMESIS package `qipad.star` 2.1.0 (2026-12-02)
-- For NEMESIS (1.17 or newer) without HMG-API, at the request of NEMESIS's developer. The same listener, run with no
+- For NEMESIS with LivePatch (1.17 or newer; an older NEMESIS may refuse descriptor 1.2, not tested) without HMG-API, at the request of NEMESIS's developer. The same listener, run with no
   star choice: with the steering wheel star on Phone Projection, every short press switches the pad. No star-list
   entry and no timer (the HMG-API mod has both).
 - Descriptor `version=1.2`; nothing written under `/system`; no LivePatch sections. Same id as the retired 1.0, which
   it replaces in place.
-- The listener: an empty star choice means every short press counts and no timer starts. The HMG-API mod is unchanged.
+- The listener: an empty star choice, or `-` (what the package passes), means every short press counts and no timer
+  starts. The HMG-API mod is unchanged.
+- Installing it stops a running listener, so a running HMG-API mod restarts and waits instead of switching the pad
+  as well.
 
 ## 2.1.0 (2026-12-02)
 - **Timer** on the mod's HMG-API settings page: "Turn the pad off after a while" (off by default) and "Minutes (0-60)"

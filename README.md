@@ -2,7 +2,7 @@
 
 A head unit mod for the Kia EV6 that lets the steering wheel star button switch the wireless phone charging pad on and off. One press, no menu.
 
-It is one [HMG-API](https://github.com/Open-HMG/HMG-API) mod, `qipad-star`.
+It is an [HMG-API](https://github.com/Open-HMG/HMG-API) mod, `qipad-star`. For head units with NEMESIS and no HMG-API there is also a NEMESIS package, `qipad.star` (see "NEMESIS without HMG-API" below).
 
 **Current version: 2.1.0** ([download](https://github.com/amc2002/hmgapi-qipad-star/releases/latest)). It adds an optional timer: the pad switches itself off a set number of minutes after a star press switched it on (see "Timer" below). Installed on the test car (HMG-API 1.1.0) on 2026-12-02 and reported working. Version history: [CHANGELOG.md](CHANGELOG.md). 2.0.0 was tested on a 2023 Kia EV6 GT-Line AWD (US) with HMG-API 1.1.0-beta.1: a short press of the steering wheel star switches the pad, and only while the star is set to "Qi pad on/off" in the car's Setup > Button menu.
 
@@ -43,7 +43,7 @@ The mod has two parts, installed together:
 
 Full design: [docs/design.md](docs/design.md).
 
-History: up to version 1.0 this was a NEMESIS package of its own, `qipad.star`, that did not use HMG-API. It switched the pad on every short press, whatever the star was set to, and the star had to be set to Phone Projection so that the car's own action stayed out of the way. HMG-API was two days old when that route was chosen (2026-11-02). Since version 2.0.0 (2026-11-13) the project requires HMG-API and is one mod.
+History: up to version 1.0 this was a NEMESIS package of its own, `qipad.star`, that did not use HMG-API. It switched the pad on every short press, whatever the star was set to, and the star had to be set to Phone Projection so that the car's own action stayed out of the way. HMG-API was two days old when that route was chosen (2026-11-02). Since version 2.0.0 (2026-11-13) the main package is the HMG-API mod; since 2026-12-02 a NEMESIS package is built again for units without HMG-API.
 
 ## Install and set up
 
@@ -64,7 +64,7 @@ In the HMG-API app, open the Mods tab and pick Qi Pad Star Button: its settings 
 
 Only a star press that switches the pad **on** starts the timer. A star press that switches it off cancels it, and switching it on again starts a new one. Switching the pad on any other way (the car's own setup screen, at start-up) starts no timer. When the time is up the mod reads the pad first and switches it off only if it is still on. If the head unit was asleep or the car was off when the time ran out, the mod leaves the pad alone. The mod does not watch the pad between presses: if you switch it off and on again from the car's own setup screen while a timer runs, the timer from the last star press still switches it off at its time. Each step shows in the mod's log, including "settings not read" if the HMG-API service could not be asked.
 
-If the old NEMESIS package is still on the head unit, uninstall it before step 1: NEMESIS Manager > Packages > Qi Pad Star Button > Uninstall (the entry with the id `qipad.star`). As long as its listener is there, the mod's listener waits and does nothing.
+If the NEMESIS package `qipad.star` (the retired 1.0, or the 2.1.0 below) is on the head unit, uninstall it before step 1: NEMESIS Manager > Packages > Qi Pad Star Button > Uninstall (the entry with the id `qipad.star`). As long as its listener is there, the mod's listener waits and does nothing.
 
 If the pad does not switch: HMG-API app > Mods > Qi Pad Star Button, and scroll to Log. The listener's last lines are under "service stard" and say what it is doing.
 
@@ -76,13 +76,15 @@ NEMESIS Manager lists the mod as well, with the id `hmgapi.qipad-star`: HMG-API 
 
 ### NEMESIS without HMG-API (package `qipad.star`)
 
-For head units that run NEMESIS (1.17 or newer) and not HMG-API, there is a NEMESIS package, `qipad.star` 2.1.0, built from the same listener. It has no entry of its own in the star list: set the steering wheel star to **Phone Projection** (Setup > Button), and every short press of the steering wheel star switches the pad. It has no timer.
+For head units that run NEMESIS with LivePatch (1.17 or newer; an older NEMESIS may refuse the descriptor `version=1.2`, not tested) and not HMG-API, there is a NEMESIS package, `qipad.star` 2.1.0, built from the same listener. It has no entry of its own in the star list: set the steering wheel star to **Phone Projection** (Setup > Button), and every short press of the steering wheel star switches the pad. It has no timer.
 
 **For a real "Qi pad on/off" entry in the star list, use the HMG-API mod.**
 
 - Download `qipad.star-2.1.0-nemesis.zip` from the [NEMESIS package release](https://github.com/amc2002/hmgapi-qipad-star/releases/tag/nemesis-v2.1.0), or use the stick folder `install-sticks/nemesis-qipad-star-2.1.0/` (its `NEMESIS.data` and `packages` folder go at the top of a USB stick; NEMESIS asks to install it). Its `README.txt` has the steps.
 - Its descriptor is `version=1.2` (written for NEMESIS's LivePatch era). It writes nothing under `/system` and uses no LivePatch sections.
-- If the HMG-API mod is installed as well, the mod's listener waits while this package is installed, so only one of them switches the pad.
+- If the HMG-API mod is installed as well: installing this package stops the mod's listener, HMG-API starts it again, and it then waits while this package is installed, so only one of them switches the pad. If a press ever switches the pad twice, restart the head unit.
+- With Android Auto running, the first press after it connects may briefly switch the audio to Bluetooth Audio and straight back: that is the car's own Phone Projection action, seen on the test car with the 1.0 package.
+- After uninstalling it, set the steering wheel star back to the choice you want (Qi pad on/off, if you use the HMG-API mod).
 - Remove it: NEMESIS Manager > Packages > Qi Pad Star Button (`qipad.star`) > Uninstall.
 
 Up to version 1.0 this project was only this NEMESIS package; [docs/design.md](docs/design.md), section 11, tells that story. 2.1.0 replaces 1.0 in place (same id).

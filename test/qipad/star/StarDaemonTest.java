@@ -45,6 +45,10 @@ public final class StarDaemonTest {
         check("no wanted choice: no timer", !StarDaemon.timerAllowed("") && !StarDaemon.timerAllowed(null));
         check("with a wanted choice: the timer may run", StarDaemon.timerAllowed(w));
 
+        // Final review: an empty argv element may not survive app_process, so the NEMESIS package passes "-".
+        check("'-' (NEMESIS package) means no choice: every press counts", StarDaemon.starAllows("anything", "-"));
+        check("'-' means no timer", !StarDaemon.timerAllowed("-"));
+
         System.exit(fails == 0 ? 0 : 1);
     }
 }

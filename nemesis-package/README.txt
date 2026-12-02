@@ -12,8 +12,17 @@ How to use it
   the star list (and an optional timer), use the HMG-API mod qipad-star instead:
   https://github.com/amc2002/hmgapi-qipad-star
 
-  If the HMG-API mod is installed too, its listener waits while this package is installed, so
-  only one of them switches the pad.
+  If the HMG-API mod is installed too: installing this package stops the mod's listener,
+  HMG-API starts it again, and it then waits while this package is installed, so only one of
+  them switches the pad. If a press ever switches the pad twice, restart the head unit.
+
+  With Android Auto running, the first press after it connects may briefly switch the audio
+  to Bluetooth Audio and straight back: that is the car's own Phone Projection action.
+
+  After uninstalling, set the steering wheel star back to the choice you want.
+
+Needs NEMESIS with LivePatch (1.17 or newer). The package's descriptor is version 1.2; an older
+NEMESIS may refuse it (not tested).
 
 It writes nothing under /system and uses no LivePatch sections.
 The service is qipad.star/stard (NEMESIS Manager > Services). Its log is

@@ -44,7 +44,8 @@ fi
 MODE=live
 [ -e "$HERE/dry-run" ] && MODE=dry
 
-# The last argument is the star choice to require; empty means every short press counts.
+# The last argument is the star choice to require; "-" means none: every short press counts.
+# ("-" rather than an empty argument, which might not survive app_process.)
 export CLASSPATH=$HERE/lib/stard.jar
 exec app_process /system/bin --nice-name=qipad-stard qipad.star.StarDaemon \
-    "$DEVICE_NAME" "$KEY_CODE" "$MAX_PRESS_MS" "$COOLDOWN_MS" "$MODE" ""
+    "$DEVICE_NAME" "$KEY_CODE" "$MAX_PRESS_MS" "$COOLDOWN_MS" "$MODE" -

@@ -151,7 +151,7 @@ sys.exit(0 if ok else 1)' "$(native_path "$ROOT/$MOD/settings.json")"
 # (DOCS_README lets the same checks be pointed at an older README to see them fail)
 check_docs() {
     DOCS_README=${DOCS_README:-README.md}
-    check "README.md says the project is one HMG-API mod" has "$DOCS_README" "one [HMG-API](https://github.com/Open-HMG/HMG-API) mod"
+    check "README.md names the HMG-API mod and the NEMESIS package" sh -c 'grep -q -F -- "It is an [HMG-API](https://github.com/Open-HMG/HMG-API) mod, \`qipad-star\`" "$1" && grep -q -F -- "a NEMESIS package, \`qipad.star\`" "$1"' _ "$DOCS_README"
     check "README.md no longer says HMG-API is not used" has_not "$DOCS_README" "Not used: an [HMG-API]"
     check "README.md tells the user to set the star to Qi pad on/off" has "$DOCS_README" "steering wheel star > **Qi pad on/off**"
     check "README.md links HMG-API at its current home (Open-HMG)" has_not "$DOCS_README" "github.com/VysseCodes/HMG-API"
@@ -312,7 +312,7 @@ check_nemesis() {
     check "nemesis: it runs from NEMESIS's package folder" has "$S" 'HERE=/data/nemesis/apps/qipad.star'
     check "nemesis: it keeps the build check" has "$S" 'if [ "$(getprop ro.build.product)" != "$BUILD" ]; then'
     check "nemesis: ...for CVEV.USA.0000.V015.012.260507" has "$S" 'BUILD=CVEV.USA.0000.V015.012.260507'
-    check "nemesis: it starts the listener with six arguments, the last empty (no star-choice check)" has "$S" '"$DEVICE_NAME" "$KEY_CODE" "$MAX_PRESS_MS" "$COOLDOWN_MS" "$MODE" ""'
+    check "nemesis: it starts the listener with six arguments, the last '-' (no star-choice check)" has "$S" '"$DEVICE_NAME" "$KEY_CODE" "$MAX_PRESS_MS" "$COOLDOWN_MS" "$MODE" -'
     check "nemesis: it does not wait for its own jar" has_not "$S" 'OLD_JAR'
     for H in postinstall preuninstall; do
         F=$NEM/scripts/$H.sh
@@ -320,6 +320,7 @@ check_nemesis() {
         check "nemesis: $H.sh never remounts" has_not "$F" "remount"
         check "nemesis: $H.sh passes the shell's syntax check" sh -n "$F"
     done
+    check "nemesis: postinstall stops a running listener (the HMG-API mod's, which then waits)" has "$NEM/scripts/postinstall.sh" 'qipad-stard) kill "$PID"'
     check "nemesis: the mod waits on the jar this package installs" has "$MOD/svc/stard.sh" "OLD_JAR=$NEM_JAR"
     check "nemesis: README.txt says to use the HMG-API mod for a real star-list entry" has "$NEM/README.txt" "use the HMG-API mod"
 }
