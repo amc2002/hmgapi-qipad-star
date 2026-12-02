@@ -176,7 +176,8 @@ check_build() {
     check "its last line is: STICK <folder>/hmgapi-qipad-star-$VERSION" expr "$STICK_LINE" : "STICK ..*hmgapi-qipad-star-$VERSION\$"
     UUID=${UUID_LINE#UUID }
 
-    ENTRIES=$(unzip -Z1 "$ZIP" 2>/dev/null | LC_ALL=C sort | tr '\n' ' ')
+    # Python's zipfile, not unzip: unzip is not on every Windows shell.
+    ENTRIES=$("$PY" -c 'import sys, zipfile; print("\n".join(zipfile.ZipFile(sys.argv[1]).namelist()))' "$(native_path "$ZIP")" 2>/dev/null | tr -d '\r' | LC_ALL=C sort | tr '\n' ' ')
     check "the zip holds exactly: manifest.json, signature, lib/stard.jar, mod.json, svc/stard.sh" [ "$ENTRIES" = "META-HMGAPI/manifest.json META-HMGAPI/signature lib/stard.jar mod.json svc/stard.sh " ]
     check "its entries are sorted, dated 2026-01-01 00:00:00, mode 0644, with no folder entries" "$PY" -c '
 import sys, zipfile
@@ -187,7 +188,7 @@ ok = bool(i) and names == sorted(names) and all(
     for x in i)
 sys.exit(0 if ok else 1)' "$(native_path "$ZIP")"
     mkdir "$T/unz"
-    unzip -q "$ZIP" -d "$T/unz" 2>/dev/null
+    "$PY" -m zipfile -e "$(native_path "$ZIP")" "$(native_path "$T/unz")" 2>/dev/null
     check "mod.json in the zip is byte-identical to the source" cmp "$T/unz/mod.json" "$ROOT/$MOD/mod.json"
     check "svc/stard.sh in the zip is byte-identical to the source" cmp "$T/unz/svc/stard.sh" "$ROOT/$MOD/svc/stard.sh"
     check "lib/stard.jar holds a classes.dex with the listener's star-choice check" "$PY" -c '
