@@ -190,6 +190,9 @@ Side effect, from the car's own Phone Projection action on the star, not from th
 - **Mod 2.0.0 on the car (2026-11-13).** A fresh install: the NEMESIS package and mod 1.0.0 had been removed first. Result: the pad switches on a short press of the wheel star with "Qi pad on/off" selected, and does not with another choice selected. So HMG-API starts the mod's service on this head unit, the listener's check of the saved star choice works there, and the wait for the old package's listener did not hold it up. Not yet recorded: the first press after the car has been off overnight, and a long press with the choice selected.
 
 - **Mod 2.0.1 (2026-11-13), off the car only.** `mod.json` gains `"authors"` and `"repo"`: HMG-API's catalogue tool (`tools/catalog.py add`) refuses a mod without authors. The listener and the service script are those of 2.0.0. Not installed on the car.
+- **Mod 2.0.1 on the car (2026-11-16).** Installed over 2.0.0 on HMG-API 1.1.0-rc.2. Reported from the test car: the star switches the pad with "Qi pad on/off" selected.
+- **HMG-API 1.1.0 (2026-12-02).** After the head unit was updated to HMG-API 1.1.0 final (NEMESIS 1.17.1, software 260507), the test car reports that the star still switches the pad. Mod unchanged (2.0.1).
+- **HMG-API 2.0 (not released).** HMG-API plans to stop depending on NEMESIS in 2.0 and not to install alongside it (Open-HMG/HMG-API#468). Read from the files, not tested: the mod's `"hmgapi"` range is `>=1.0.0` with no upper limit, and its script calls nothing from NEMESIS; it only checks whether the old NEMESIS package's listener file is present (`/data/nemesis/apps/qipad.star/lib/stard.jar`), which is simply absent without NEMESIS. Re-test on the car when 2.0 ships.
 
 ## 7. Notes for anyone repeating this
 

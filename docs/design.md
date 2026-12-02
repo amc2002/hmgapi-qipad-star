@@ -122,7 +122,7 @@ Why the listener is Java and not a shell script: Android's `getevent` tool holds
 | `id` | `qipad-star` |
 | `name` | Qi Pad Star Button |
 | `version` | 2.0.1 |
-| `hmgapi` | `>=1.0.0` (star choices and script services exist since 1.0.0; tested with 1.1.0-beta.1) |
+| `hmgapi` | `>=1.0.0` (star choices and script services exist since 1.0.0; tested with 1.1.0-beta.1, 1.1.0-rc.2 and 1.1.0) |
 | `system.product` | `CVEV.USA.0000.V015.012.260507` |
 | Author key UUID | `e3264f78-8e52-846d-8ed6-28e59cd5f68a` |
 
@@ -160,7 +160,7 @@ Remove: set the wheel star to another choice first. Then remove the mod in the H
 | The star choice (mod 1.0.0, choice only) | 2026-11-13, on the car: the choice shows in the steering wheel star's list and can be selected |
 | Mod 2.0.0, off the car | The listener's decision cases; a full build; HMG-API's engine reads the stick as a new mod, as an update over 1.0.0, and refuses it on another build |
 | Mod 2.0.0, on the car | 2026-11-13: the pad switches on a short press with Qi pad on/off selected, and does not with another choice selected |
-| Mod 2.0.1 | Off the car only. The same listener and service script as 2.0.0; `mod.json` gains `authors` and `repo`, which HMG-API's community catalogue asks for |
+| Mod 2.0.1 | The same listener and service script as 2.0.0; `mod.json` gains `authors` and `repo`. On the car: switches the pad on HMG-API 1.1.0-rc.2 (2026-11-16) and on HMG-API 1.1.0 with NEMESIS 1.17.1 (2026-12-02), as reported from the test car |
 
 Not yet recorded: the first press after the car has been off overnight, after the head unit sleeps and wakes, and a long press with the choice selected.
 

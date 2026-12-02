@@ -4,7 +4,7 @@ A head unit mod for the Kia EV6 that lets the steering wheel star button switch 
 
 It is one [HMG-API](https://github.com/Open-HMG/HMG-API) mod, `qipad-star`.
 
-**Current version: 2.0.1** ([download](https://github.com/amc2002/hmgapi-qipad-star/releases/latest)). It differs from 2.0.0 only in two fields of `mod.json` (the author and the repository address). 2.0.0 was tested on a 2023 Kia EV6 GT-Line AWD (US) with HMG-API 1.1.0-beta.1: a short press of the steering wheel star switches the pad, and only while the star is set to "Qi pad on/off" in the car's Setup > Button menu.
+**Current version: 2.0.1** ([download](https://github.com/amc2002/hmgapi-qipad-star/releases/latest)). It differs from 2.0.0 only in two fields of `mod.json` (the author and the repository address). Version history: [CHANGELOG.md](CHANGELOG.md). 2.0.0 was tested on a 2023 Kia EV6 GT-Line AWD (US) with HMG-API 1.1.0-beta.1: a short press of the steering wheel star switches the pad, and only while the star is set to "Qi pad on/off" in the car's Setup > Button menu.
 
 How it works: [docs/design.md](docs/design.md). Every test on the car: [docs/research.md](docs/research.md). Building and releasing: [docs/maintaining.md](docs/maintaining.md).
 
@@ -18,8 +18,8 @@ Just a toggle. No timer, no automation.
 
 - 2023 Kia EV6 GT-Line AWD, US market
 - Head unit software `CV_E.USA.S5W_M.V015.012.260507` (`ro.build.product` = `CVEV.USA.0000.V015.012.260507`), Gen5W, Android 4.4
-- [NEMESIS](https://github.com/xwtk/hmg_nemesis) installed on the head unit (HMG-API runs on top of it)
-- [HMG-API](https://github.com/Open-HMG/HMG-API) installed on the head unit (tested with 1.1.0-beta.1)
+- [NEMESIS](https://github.com/xwtk/hmg_nemesis) installed on the head unit (HMG-API 1.x runs on top of it; HMG-API 2.0 is planned without NEMESIS, [Open-HMG/HMG-API#468](https://github.com/Open-HMG/HMG-API/issues/468))
+- [HMG-API](https://github.com/Open-HMG/HMG-API) installed on the head unit (tested with 1.1.0-beta.1, 1.1.0-rc.2 and 1.1.0; on the test car since 2026-12-02: HMG-API 1.1.0 with NEMESIS 1.17.1)
 
 The method numbers in this project were read from this build's own framework files. Another build must be checked again before anything is sent to the car.
 
