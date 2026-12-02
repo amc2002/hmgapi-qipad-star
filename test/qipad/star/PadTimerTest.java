@@ -46,6 +46,13 @@ public final class PadTimerTest {
         c.cancel();
         check("timer: cancel ends it", !c.isCurrent(b));
 
+        // Final review: a failed settings read (hmgapid not running or busy) must be told apart from "timer off".
+        check("settings read: {} is a read", PadTimer.settingsRead("{}"));
+        check("settings read: a saved object with spaces and newline is a read", PadTimer.settingsRead("  {\"timer\": true}\n"));
+        check("settings read: empty output is not a read", !PadTimer.settingsRead(""));
+        check("settings read: null is not a read", !PadTimer.settingsRead(null));
+        check("settings read: hmgapid error text is not a read", !PadTimer.settingsRead("bad id\n"));
+
         System.exit(fails == 0 ? 0 : 1);
     }
 }

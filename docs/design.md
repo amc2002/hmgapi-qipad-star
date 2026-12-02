@@ -111,7 +111,8 @@ Why the listener is Java and not a shell script: Android's `getevent` tool holds
 - **Reading them.** On each press that switches the pad on, the listener runs `hmgapid setting-get qipad-star`. That prints only the values saved on the settings page (`{"timer": true, "timer_minutes": 45}`), or `{}` before the first save: the defaults in `settings.json` are not merged in, so the listener applies its own (`PadTimer`): timer off; minutes 30 when the field is empty; 0 or less means no timer; more than 60 counts as 60.
 - **Starting and stopping.** A press whose write reads back on starts a countdown (`PadTimer.Countdown`: each start makes a new token and only the newest one is current). A press that switches the pad off cancels it. Nothing else starts one: the pad is never polled.
 - **The end.** A separate thread waits by the wall clock, looking at least every 15 s. At the due time it takes the same lock the presses use, reads the pad, and writes off (`i32 1`) only if the pad reads on (2), then reads it back as a press does. If the pad is already off it leaves it alone.
-- **Late guard.** A countdown that ends more than 2 minutes after its due time (the head unit slept, or the car was off) does nothing and logs `timer dropped`, so a stale timer never switches off a pad that was switched on afresh.
+- **Late guard.** A countdown that ends more than 2 minutes after its due time (the head unit slept, or the car was off) does nothing and logs `timer dropped`. What it does not cover: the pad is never read between presses, so if it is switched off and on again from the car's own setup screen within the countdown, the countdown from the last star "on" press still switches it off at its time. A listener restart (it is restarted if it stops) loses a running countdown, and the pad then stays on.
+- **Settings not read.** When `hmgapid` gives no settings object (not running, or busy), the press logs `timer: settings not read` and starts no countdown; with the timer off in the settings it logs `timer: off in the settings`.
 - **Log lines.** `timer: pad off in N min`, `timer: cancelled`, `timer: pad on -> wrote 1 -> reads off after N ms`, `timer: pad already off, left alone`, `timer dropped (N s late ...)`.
 
 ## 4. Safety points
@@ -137,7 +138,7 @@ Why the listener is Java and not a shell script: Android's `getevent` tool holds
 
 The package is a zip holding `mod.json`, `settings.json`, `svc/stard.sh`, `lib/stard.jar`, and HMG-API's `META-HMGAPI/manifest.json` and `META-HMGAPI/signature`. The signing key is not in the repository. Every version has to be signed with the same key: HMG-API takes an update only from the key the installed version was signed with.
 
-- Log: `/data/hmgapi/logs/qipad-star/stard.log` on the head unit, one line per start and one per short press. No positions. The HMG-API app shows its last 40 lines on the mod's page, in the Log section under "service stard".
+- Log: `/data/hmgapi/logs/qipad-star/stard.log` on the head unit: one line per start, one per short press, and the timer's lines (section 3). No positions. The HMG-API app shows its last 40 lines on the mod's page, in the Log section under "service stard".
 - NEMESIS Manager lists the mod too, with the id `hmgapi.qipad-star`. HMG-API puts every mod it installs there; it is one mod, shown in two places.
 - The mod changes no file on the head unit outside its own folder.
 

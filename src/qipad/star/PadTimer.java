@@ -27,6 +27,14 @@ final class PadTimer {
         return n <= 0 ? 0 : Math.min(n, MAX_MINUTES);
     }
 
+    /**
+     * True when hmgapid answered with a settings object ({} before the first save). Empty output or other text means the
+     * settings could not be read (hmgapid not running or busy), which is not the same as the timer being off.
+     */
+    static boolean settingsRead(String raw) {
+        return raw != null && raw.trim().startsWith("{");
+    }
+
     /** True when the countdown ended more than LATE_MS after it was due (wall clock). */
     static boolean tooLate(long dueWallMs, long nowWallMs) {
         return nowWallMs - dueWallMs > LATE_MS;

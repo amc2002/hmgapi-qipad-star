@@ -206,7 +206,7 @@ sys.exit(0 if ok else 1)' "$(native_path "$ZIP")"
     check "lib/stard.jar holds a classes.dex with the listener's star-choice check and the pad timer" "$PY" -c '
 import sys, zipfile
 dex = zipfile.ZipFile(sys.argv[1]).read("classes.dex")
-ok = dex[:4] == b"dex\n" and all(s in dex for s in (b"persist.sys.key.swrccustom", b"pad left alone", b"qipad/star/StarDaemon", b"setting-get", b"timer dropped"))
+ok = dex[:4] == b"dex\n" and all(s in dex for s in (b"persist.sys.key.swrccustom", b"pad left alone", b"qipad/star/StarDaemon", b"setting-get", b"timer dropped", b"settings not read"))
 sys.exit(0 if ok else 1)' "$(native_path "$T/unz/lib/stard.jar")"
     check "the manifest names qipad-star, $VERSION and the printed UUID" "$PY" -c '
 import json, sys

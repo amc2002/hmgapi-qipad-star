@@ -176,9 +176,16 @@ public final class StarDaemon {
             }
             return;
         }
-        int minutes = PadTimer.minutes(run(HMGAPID, "setting-get", MOD_ID));
+        String settings = run(HMGAPID, "setting-get", MOD_ID);
+        if (!PadTimer.settingsRead(settings)) {
+            if (COUNTDOWN.isRunning()) COUNTDOWN.cancel();
+            log("timer: settings not read, no timer. hmgapid said: " + oneLine(settings));
+            return;
+        }
+        int minutes = PadTimer.minutes(settings);
         if (minutes == 0) {
             if (COUNTDOWN.isRunning()) COUNTDOWN.cancel();
+            log("timer: off in the settings");
             return;
         }
         final long token = COUNTDOWN.start();

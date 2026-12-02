@@ -12,7 +12,7 @@ How it works: [docs/design.md](docs/design.md). Every test on the car: [docs/res
 
 With wireless Android Auto the phone sits on the charging pad for the whole drive, and the pad charges it the whole time. The phone gets hot enough that Android Auto turns off 3D buildings and says the phone needs to cool down. With the pad switched off in the car's menu the phone is fine. The car only offers that switch several taps deep in its vehicle settings, so the pad is in practice always on or always off. The goal is to leave it off and turn it on with the star button when the phone is low.
 
-Just a toggle. No timer, no automation.
+A toggle, with one option: a timer that switches the pad off a set number of minutes after a star press switched it on (2.1.0). Nothing else is automatic.
 
 ## Car and software
 
@@ -62,7 +62,7 @@ In the HMG-API app, open the Mods tab and pick Qi Pad Star Button: its settings 
 - **Turn the pad off after a while** (off at first): switch it on to use the timer.
 - **Minutes (0-60)** (30 at first): how long the pad stays on. 0 means no timer; more than 60 counts as 60; an empty field means 30. A typed number is saved when the field loses focus, so tap outside it afterwards.
 
-Only a star press that switches the pad **on** starts the timer. A star press that switches it off cancels it, and switching it on again starts a new one. Switching the pad on any other way (the car's own setup screen, at start-up) starts no timer. When the time is up the mod reads the pad first and switches it off only if it is still on. If the head unit was asleep or the car was off when the time ran out, the mod leaves the pad alone. Each step shows in the mod's log.
+Only a star press that switches the pad **on** starts the timer. A star press that switches it off cancels it, and switching it on again starts a new one. Switching the pad on any other way (the car's own setup screen, at start-up) starts no timer. When the time is up the mod reads the pad first and switches it off only if it is still on. If the head unit was asleep or the car was off when the time ran out, the mod leaves the pad alone. The mod does not watch the pad between presses: if you switch it off and on again from the car's own setup screen while a timer runs, the timer from the last star press still switches it off at its time. Each step shows in the mod's log, including "settings not read" if the HMG-API service could not be asked.
 
 If the old NEMESIS package is still on the head unit, uninstall it before step 1: NEMESIS Manager > Packages > Qi Pad Star Button > Uninstall (the entry with the id `qipad.star`). As long as its listener is there, the mod's listener waits and does nothing.
 
