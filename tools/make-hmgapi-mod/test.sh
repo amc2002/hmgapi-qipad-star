@@ -299,11 +299,74 @@ sys.exit(0 if (m.get("id"), m.get("version"), m.get("uuid")) == ("qipad-star", s
     check "the build left no work folder behind" [ ! -e "$ROOT/dist/.work" ]
 }
 
+# ---- the NEMESIS package (nemesis-package/, tools/make-nemesis-package/)
+NEM=nemesis-package
+NEM_VERSION=2.1.0
+NEM_JAR=/data/nemesis/apps/qipad.star/lib/stard.jar
+NEM_CACHE=/data/dalvik-cache/data@nemesis@apps@qipad.star@lib@stard.jar@classes.dex
+check_nemesis() {
+    S=$NEM/svc/stard.sh
+    check "nemesis: svc/stard.sh starts with #!/system/bin/sh" [ "$(sed -n 1p "$S" 2>/dev/null)" = "#!/system/bin/sh" ]
+    check "nemesis: svc/stard.sh has no CR byte" has_not "$S" "$(printf '\r')"
+    check "nemesis: svc/stard.sh passes the shell's syntax check" sh -n "$S"
+    check "nemesis: it runs from NEMESIS's package folder" has "$S" 'HERE=/data/nemesis/apps/qipad.star'
+    check "nemesis: it keeps the build check" has "$S" 'if [ "$(getprop ro.build.product)" != "$BUILD" ]; then'
+    check "nemesis: ...for CVEV.USA.0000.V015.012.260507" has "$S" 'BUILD=CVEV.USA.0000.V015.012.260507'
+    check "nemesis: it starts the listener with six arguments, the last empty (no star-choice check)" has "$S" '"$DEVICE_NAME" "$KEY_CODE" "$MAX_PRESS_MS" "$COOLDOWN_MS" "$MODE" ""'
+    check "nemesis: it does not wait for its own jar" has_not "$S" 'OLD_JAR'
+    for H in postinstall preuninstall; do
+        F=$NEM/scripts/$H.sh
+        check "nemesis: $H.sh drops the dalvik cache entry of the jar" has "$F" "rm -f $NEM_CACHE"
+        check "nemesis: $H.sh never remounts" has_not "$F" "remount"
+        check "nemesis: $H.sh passes the shell's syntax check" sh -n "$F"
+    done
+    check "nemesis: the mod waits on the jar this package installs" has "$MOD/svc/stard.sh" "OLD_JAR=$NEM_JAR"
+    check "nemesis: README.txt says to use the HMG-API mod for a real star-list entry" has "$NEM/README.txt" "use the HMG-API mod"
+}
+
+check_nemesis_build() {
+    NB=$ROOT/tools/make-nemesis-package/build-nemesis-package.sh
+    NZIP=$ROOT/dist/qipad.star-$NEM_VERSION-nemesis.zip
+    NSTICK=$ROOT/dist/nemesis-qipad-star-$NEM_VERSION
+    T2=$(mktemp -d "${TMPDIR:-/tmp}/qipad-nemesis-test.XXXXXX") || { echo "FAIL nemesis: a work folder"; FAILS=$((FAILS + 1)); return; }
+    rm -rf "$NSTICK" "$NZIP"
+    OUT=$(cd / && sh "$NB" 2>&1)
+    RC=$?
+    check "nemesis: the build exits 0" [ "$RC" -eq 0 ]
+    check "nemesis: its last line is: STICK <folder>/nemesis-qipad-star-$NEM_VERSION" expr "$(printf '%s\n' "$OUT" | tail -n 1)" : "STICK ..*nemesis-qipad-star-$NEM_VERSION\$"
+    NENT=$("$PY" -c 'import sys, zipfile; print("\n".join(zipfile.ZipFile(sys.argv[1]).namelist()))' "$(native_path "$NZIP")" 2>/dev/null | tr -d '\r' | LC_ALL=C sort | tr '\n' ' ')
+    check "nemesis: the zip holds exactly NEMESIS.data, README.txt, lib/stard.jar, the two hooks, svc/stard.sh" [ "$NENT" = "NEMESIS.data README.txt lib/stard.jar scripts/postinstall.sh scripts/preuninstall.sh svc/stard.sh " ]
+    check "nemesis: NEMESIS.data has every descriptor field" "$PY" -c '
+import sys, zipfile
+d = zipfile.ZipFile(sys.argv[1]).read("NEMESIS.data").decode("utf-8")
+want = ["[nemesis]", "version=1.2", "id=qipad.star", "name=Qi Pad Star Button", "type=service", "package-version=" + sys.argv[2],
+        "os=\"CVEV.USA.0000.V015.012.260507\"", "models=\"any\"", "postinstall=scripts/postinstall.sh",
+        "preuninstall=scripts/preuninstall.sh", "[service.0]", "name=stard", "kind=sh", "path=svc/stard.sh", "uid=root", "mode=restart"]
+lines = [l.strip() for l in d.splitlines()]
+sys.exit(0 if all(w in lines for w in want) and "\r" not in d else 1)' "$(native_path "$NZIP")" "$NEM_VERSION"
+    check "nemesis: svc/stard.sh in the zip is byte-identical to the source" "$PY" -c '
+import sys, zipfile
+sys.exit(0 if zipfile.ZipFile(sys.argv[1]).read("svc/stard.sh") == open(sys.argv[2], "rb").read() else 1)' "$(native_path "$NZIP")" "$(native_path "$ROOT/$NEM/svc/stard.sh")"
+    check "nemesis: the jar holds the listener with the no-choice mode" "$PY" -c '
+import io, sys, zipfile
+jar = zipfile.ZipFile(io.BytesIO(zipfile.ZipFile(sys.argv[1]).read("lib/stard.jar")))
+dex = jar.read("classes.dex")
+sys.exit(0 if dex[:4] == b"dex\n" and b"qipad/star/StarDaemon" in dex and b"no star-choice check" in dex else 1)' "$(native_path "$NZIP")"
+    check "nemesis: the stick's install pointer names packages/qipad.star.zip" has "$NSTICK/NEMESIS.data" "path=packages/qipad.star.zip"
+    check "nemesis: ...as an install (type=install)" has "$NSTICK/NEMESIS.data" "type=install"
+    check "nemesis: the stick's package is byte-identical to the release zip" cmp "$NSTICK/packages/qipad.star.zip" "$NZIP"
+    check "nemesis: the stick has README.txt" [ -f "$NSTICK/README.txt" ]
+    check "nemesis: the build left no work folder behind" [ ! -e "$ROOT/dist/.nemesis-work" ]
+    rm -rf "$T2"
+}
+
 check_listener
 check_mod_json
 check_script
 check_docs
+check_nemesis
 [ $# -ge 1 ] && check_build "$1"
+[ $# -ge 1 ] && check_nemesis_build
 
 if [ "$FAILS" -eq 0 ]; then echo "ALL OK"; exit 0; fi
 echo "FAILED"
