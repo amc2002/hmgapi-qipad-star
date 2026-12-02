@@ -1,5 +1,5 @@
 Qi Pad Star Button
-HMG-API mod qipad-star 2.0.1
+HMG-API mod qipad-star 2.1.0
 
 WHAT THIS IS
   One HMG-API mod. A short press of the steering wheel star switches the front wireless
@@ -18,7 +18,7 @@ WHAT THIS IS
 
 INSTALL
   1. Copy the HMGAPI folder that is next to this file to the top of a USB stick, so the
-     stick holds HMGAPI/updates/qipad-star-2.0.1.zip. Do not unzip the file.
+     stick holds HMGAPI/updates/qipad-star-2.1.0.zip. Do not unzip the file.
   2. In the car: HMG-API app > Check USB updates. In the row for this mod, press Install.
   3. A box asks "Install Qi Pad Star Button?" and says the author is not on HMG-API's
      trusted author list. The author key it shows should be the Mod UUID above.
@@ -31,6 +31,14 @@ INSTALL
 
   If an older version of this mod is installed, the button in step 2 is Update and there
   is no author key box. A star that was on Qi pad on/off stays on it.
+
+TIMER (OPTIONAL)
+  HMG-API app > Mods > Qi Pad Star Button: its settings are on its page.
+  - "Turn the pad off after a while": switch it on to use the timer (off at first).
+  - "Minutes (0-60)": how long the pad stays on (30 at first; 0 = no timer). A typed
+    number is saved when the field loses focus, so tap outside it afterwards.
+  Only a star press that switches the pad on starts the timer; a press that switches it
+  off cancels it. The log shows "timer: pad off in N min" and, at the end, the switch-off.
 
 IF THE OLD NEMESIS PACKAGE IS STILL ON THE HEAD UNIT
   Before step 1: NEMESIS Manager > Packages > Qi Pad Star Button > Uninstall. That is the

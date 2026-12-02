@@ -4,7 +4,7 @@ A head unit mod for the Kia EV6 that lets the steering wheel star button switch 
 
 It is one [HMG-API](https://github.com/Open-HMG/HMG-API) mod, `qipad-star`.
 
-**Current version: 2.0.1** ([download](https://github.com/amc2002/hmgapi-qipad-star/releases/latest)). It differs from 2.0.0 only in two fields of `mod.json` (the author and the repository address). Version history: [CHANGELOG.md](CHANGELOG.md). 2.0.0 was tested on a 2023 Kia EV6 GT-Line AWD (US) with HMG-API 1.1.0-beta.1: a short press of the steering wheel star switches the pad, and only while the star is set to "Qi pad on/off" in the car's Setup > Button menu.
+**Current version: 2.1.0** ([download](https://github.com/amc2002/hmgapi-qipad-star/releases/latest)). It adds an optional timer: the pad switches itself off a set number of minutes after a star press switched it on (see "Timer" below). The timer has been checked off the car only so far. Version history: [CHANGELOG.md](CHANGELOG.md). 2.0.0 was tested on a 2023 Kia EV6 GT-Line AWD (US) with HMG-API 1.1.0-beta.1: a short press of the steering wheel star switches the pad, and only while the star is set to "Qi pad on/off" in the car's Setup > Button menu.
 
 How it works: [docs/design.md](docs/design.md). Every test on the car: [docs/research.md](docs/research.md). Building and releasing: [docs/maintaining.md](docs/maintaining.md).
 
@@ -49,11 +49,20 @@ History: up to version 1.0 this was a NEMESIS package of its own, `qipad.star`, 
 
 HMG-API has to be on the head unit already: see [Installing HMG-API](https://github.com/Open-HMG/HMG-API/wiki/Installing-HMG-API).
 
-1. Download `qipad-star-2.0.1.zip` from the [latest release](https://github.com/amc2002/hmgapi-qipad-star/releases/latest) and put it in a folder `HMGAPI/updates/` at the top of a USB stick. Do not unzip it. (The same file is in `install-sticks/hmgapi-qipad-star-2.0.1/`, already inside an `HMGAPI` folder, with a `README.txt` of the steps.)
+1. Download `qipad-star-2.1.0.zip` from the [latest release](https://github.com/amc2002/hmgapi-qipad-star/releases/latest) and put it in a folder `HMGAPI/updates/` at the top of a USB stick. Do not unzip it. (The same file is in `install-sticks/hmgapi-qipad-star-2.1.0/`, already inside an `HMGAPI` folder, with a `README.txt` of the steps.)
 2. In the car: HMG-API app > Check USB updates > **Install** (or **Update**, if an older version of the mod is installed). On a first install HMG-API asks to confirm the author key, which should be `e3264f78-8e52-846d-8ed6-28e59cd5f68a`.
 3. Go back, press Apply if it asks, take the stick out, and press Restart unit.
 4. **Set the steering wheel star to Qi pad on/off:** Setup > Button > steering wheel star > **Qi pad on/off**.
 5. Short-press the wheel star: the pad switches. With any other star setting the pad is left alone.
+
+### Timer (2.1.0, optional)
+
+In the HMG-API app, open the Mods tab and pick Qi Pad Star Button: its settings are on its page.
+
+- **Turn the pad off after a while** (off at first): switch it on to use the timer.
+- **Minutes (0-60)** (30 at first): how long the pad stays on. 0 means no timer; more than 60 counts as 60; an empty field means 30. A typed number is saved when the field loses focus, so tap outside it afterwards.
+
+Only a star press that switches the pad **on** starts the timer. A star press that switches it off cancels it, and switching it on again starts a new one. Switching the pad on any other way (the car's own setup screen, at start-up) starts no timer. When the time is up the mod reads the pad first and switches it off only if it is still on. If the head unit was asleep or the car was off when the time ran out, the mod leaves the pad alone. Each step shows in the mod's log.
 
 If the old NEMESIS package is still on the head unit, uninstall it before step 1: NEMESIS Manager > Packages > Qi Pad Star Button > Uninstall (the entry with the id `qipad.star`). As long as its listener is there, the mod's listener waits and does nothing.
 

@@ -134,6 +134,14 @@ INSTALL
   If an older version of this mod is installed, the button in step 2 is Update and there
   is no author key box. A star that was on Qi pad on/off stays on it.
 
+TIMER (OPTIONAL)
+  HMG-API app > Mods > $NAME: its settings are on its page.
+  - "Turn the pad off after a while": switch it on to use the timer (off at first).
+  - "Minutes (0-60)": how long the pad stays on (30 at first; 0 = no timer). A typed
+    number is saved when the field loses focus, so tap outside it afterwards.
+  Only a star press that switches the pad on starts the timer; a press that switches it
+  off cancels it. The log shows "timer: pad off in N min" and, at the end, the switch-off.
+
 IF THE OLD NEMESIS PACKAGE IS STILL ON THE HEAD UNIT
   Before step 1: NEMESIS Manager > Packages > Qi Pad Star Button > Uninstall. That is the
   entry with the id qipad.star. (An entry "Star-list choice for Qi Pad Star Button" is
