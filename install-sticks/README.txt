@@ -1,15 +1,18 @@
-Ready-to-copy install stick for the mod.
+Ready-to-copy install sticks.
 
 hmgapi-qipad-star-2.1.0  The HMG-API mod "Qi Pad Star Button" (qipad-star): the "Qi pad on/off"
-                       choice in the star lists and the listener that switches the pad, in
-                       one mod. Copy its HMGAPI folder to the top of a USB stick and install
-                       it from the HMG-API app (Check USB updates). Its own README.txt has
-                       the steps. Built 2026-11-13. It is 2.0.0 with the author and the
-                       repository address added to mod.json; 2.0.0 was tested on the car
-                       that evening (the pad switches only with the choice selected).
+                       choice in the star lists, the listener that switches the pad, and the
+                       optional timer. Copy its HMGAPI folder to the top of a USB stick and
+                       install it from the HMG-API app (Check USB updates). Its own README.txt
+                       has the steps. Built 2026-12-02; reported working on the test car.
+                       After installing: Setup > Button > steering wheel star > Qi pad on/off.
 
-AFTER INSTALLING (required): in the car, Setup > Button > steering wheel star >
-Qi pad on/off. The pad switches only with that setting.
+nemesis-qipad-star-2.1.0 The NEMESIS package qipad.star, for NEMESIS without HMG-API: every short
+                       press of the steering wheel star switches the pad, with the star set to
+                       Phone Projection. No star-list entry and no timer (use the HMG-API mod
+                       for those). Copy NEMESIS.data and the packages folder to the top of a
+                       USB stick; NEMESIS asks to install it. Built 2026-12-02.
 
-The same package is attached to the release on GitHub.
-Built with tools/make-hmgapi-mod/build-hmgapi-mod.sh. Design: docs/design.md.
+The same packages are attached to the GitHub releases (v2.1.0 and nemesis-v2.1.0).
+Built with tools/make-hmgapi-mod/build-hmgapi-mod.sh and
+tools/make-nemesis-package/build-nemesis-package.sh. Design: docs/design.md.

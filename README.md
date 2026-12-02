@@ -74,20 +74,31 @@ To remove it: first set the wheel star to another choice. Then, in the HMG-API a
 
 NEMESIS Manager lists the mod as well, with the id `hmgapi.qipad-star`: HMG-API puts every mod it installs there. It is one mod, shown in two places.
 
-### The earlier NEMESIS package
+### NEMESIS without HMG-API (package `qipad.star`)
 
-Up to version 1.0 this project was a NEMESIS package of its own, `qipad.star`, that worked without HMG-API. It is retired and is not part of this repository; [docs/design.md](docs/design.md), section 11, tells its story. If it is still on a head unit, uninstall it before installing the mod.
+For head units that run NEMESIS (1.17 or newer) and not HMG-API, there is a NEMESIS package, `qipad.star` 2.1.0, built from the same listener. It has no entry of its own in the star list: set the steering wheel star to **Phone Projection** (Setup > Button), and every short press of the steering wheel star switches the pad. It has no timer.
+
+**For a real "Qi pad on/off" entry in the star list, use the HMG-API mod.**
+
+- Download `qipad.star-2.1.0-nemesis.zip` from the [NEMESIS package release](https://github.com/amc2002/hmgapi-qipad-star/releases/tag/nemesis-v2.1.0), or use the stick folder `install-sticks/nemesis-qipad-star-2.1.0/` (its `NEMESIS.data` and `packages` folder go at the top of a USB stick; NEMESIS asks to install it). Its `README.txt` has the steps.
+- Its descriptor is `version=1.2` (written for NEMESIS's LivePatch era). It writes nothing under `/system` and uses no LivePatch sections.
+- If the HMG-API mod is installed as well, the mod's listener waits while this package is installed, so only one of them switches the pad.
+- Remove it: NEMESIS Manager > Packages > Qi Pad Star Button (`qipad.star`) > Uninstall.
+
+Up to version 1.0 this project was only this NEMESIS package; [docs/design.md](docs/design.md), section 11, tells that story. 2.1.0 replaces 1.0 in place (same id).
 
 ## What is in this repository
 
 | Folder | Contents |
 |---|---|
 | `docs/` | The design, the research record with every test on the car, and the notes for maintainers |
-| `hmgapi-mod/qipad-star/` | The mod: `mod.json` and the service script `svc/stard.sh` |
+| `hmgapi-mod/qipad-star/` | The mod: `mod.json`, `settings.json` and the service script `svc/stard.sh` |
+| `nemesis-package/` | The NEMESIS package `qipad.star`: its service script, install hooks and README |
 | `src/` | The listener (`StarDaemon.java`), built into the mod as `lib/stard.jar` |
-| `test/` | The listener's checks (`StarDaemonTest.java`) |
+| `test/` | The listener's checks (`StarDaemonTest.java`, `PadTimerTest.java`) |
 | `install-sticks/` | Built install sticks, ready to copy to a USB stick |
-| `tools/make-hmgapi-mod/` | The build script that compiles the listener and signs and packs the mod with HMG-API's mod SDK, and its checks (`test.sh`) |
+| `tools/make-hmgapi-mod/` | The build script that compiles the listener and signs and packs the mod with HMG-API's mod SDK, and the checks for both packages (`test.sh`) |
+| `tools/make-nemesis-package/` | The build script for the NEMESIS package |
 | `tools/capture-stick/` | Read-only USB kit that records the head unit log while the setting is flipped on the screen, and copies the framework files needed to look up the method numbers |
 | `tools/read-stick/` | Read-only USB kit that asks the service for the current pad value |
 | `tools/write-stick/` | USB kit that makes exactly one write (the other value), reads it back, and saves a short log |

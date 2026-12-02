@@ -42,6 +42,10 @@ The build writes a ready-to-copy stick folder to `dist/hmgapi-qipad-star-<versio
 
 On the car, an update is installed like the first version (HMG-API app > Check USB updates > Update). Restart the head unit afterwards, so that the service runs the new version.
 
+## The NEMESIS package
+
+`sh tools/make-nemesis-package/build-nemesis-package.sh` (a JDK, Python 3 and `dalvik-dx.jar`; no key, NEMESIS packages are not signed) writes `dist/qipad.star-<version>-nemesis.zip` and a stick folder `dist/nemesis-qipad-star-<version>/`. `test.sh <sdk dir>` builds and checks it too. To release it: set `VERSION` in the build script and `NEM_VERSION` in `test.sh`, replace the stick folder in `install-sticks/`, and publish a GitHub release tagged `nemesis-v<version>` with the zip attached, **not marked latest**, so that the README's "latest release" links keep pointing at the HMG-API mod.
+
 ## Another software build
 
 After a head unit software update, or on another car, the mod does nothing: HMG-API refuses it for the build, and the service script checks the build itself. Before either check is widened:
