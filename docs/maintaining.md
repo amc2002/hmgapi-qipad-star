@@ -70,7 +70,6 @@ The listener logs every decision. In the car: HMG-API app > Mods > Qi Pad Star B
 
 - Not yet recorded on the car: the first press after the car has been off overnight, after the head unit sleeps and wakes, and a long press with the choice selected.
 - HMG-API's community catalogue (`catalog/` in its repository): not planned (decided 2026-11-16). A listing would also mark the author key as trusted, so installing would no longer warn about an unknown author.
-- The 2.1.0 timer on the car: set Minutes to 1, switch the pad on with the star, and check that it goes off about a minute later; record it in research.md.
 - HMG-API 2.0 drops NEMESIS (Open-HMG/HMG-API#468). The mod should not need changes (research.md, section 6, last entries); re-test on the car when 2.0 ships.
 - An on-screen confirmation when the pad switches. HMG-API's client library has the car's own pop-up (`HmgApi.toast`).
 - A picture of its own for the star choice is not possible with HMG-API as it is (design.md, section 9).

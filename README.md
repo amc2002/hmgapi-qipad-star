@@ -4,7 +4,7 @@ A head unit mod for the Kia EV6 that lets the steering wheel star button switch 
 
 It is one [HMG-API](https://github.com/Open-HMG/HMG-API) mod, `qipad-star`.
 
-**Current version: 2.1.0** ([download](https://github.com/amc2002/hmgapi-qipad-star/releases/latest)). It adds an optional timer: the pad switches itself off a set number of minutes after a star press switched it on (see "Timer" below). The timer has been checked off the car only so far. Version history: [CHANGELOG.md](CHANGELOG.md). 2.0.0 was tested on a 2023 Kia EV6 GT-Line AWD (US) with HMG-API 1.1.0-beta.1: a short press of the steering wheel star switches the pad, and only while the star is set to "Qi pad on/off" in the car's Setup > Button menu.
+**Current version: 2.1.0** ([download](https://github.com/amc2002/hmgapi-qipad-star/releases/latest)). It adds an optional timer: the pad switches itself off a set number of minutes after a star press switched it on (see "Timer" below). Installed on the test car (HMG-API 1.1.0) on 2026-12-02 and reported working. Version history: [CHANGELOG.md](CHANGELOG.md). 2.0.0 was tested on a 2023 Kia EV6 GT-Line AWD (US) with HMG-API 1.1.0-beta.1: a short press of the steering wheel star switches the pad, and only while the star is set to "Qi pad on/off" in the car's Setup > Button menu.
 
 How it works: [docs/design.md](docs/design.md). Every test on the car: [docs/research.md](docs/research.md). Building and releasing: [docs/maintaining.md](docs/maintaining.md).
 

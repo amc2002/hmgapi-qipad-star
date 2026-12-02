@@ -8,7 +8,8 @@ history of the NEMESIS package are in [docs/design.md](docs/design.md).
   (30). A star press that switches the pad on starts it; a press that switches it off cancels it. At the end the pad
   is read first and switched off only if it is still on; a countdown that ends more than 2 minutes late (head unit
   asleep, car off) is dropped.
-- The package now holds `settings.json`. Checked off the car only.
+- The package now holds `settings.json`.
+- On the test car (HMG-API 1.1.0, 2026-12-02): reported "works perfectly".
 
 ## 2.0.1 (2026-11-13)
 - `mod.json` gains `authors` and `repo`. The listener and the service script are those of 2.0.0.

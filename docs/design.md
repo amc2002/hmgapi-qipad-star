@@ -170,7 +170,7 @@ Remove: set the wheel star to another choice first. Then remove the mod in the H
 | The star choice (mod 1.0.0, choice only) | 2026-11-13, on the car: the choice shows in the steering wheel star's list and can be selected |
 | Mod 2.0.0, off the car | The listener's decision cases; a full build; HMG-API's engine reads the stick as a new mod, as an update over 1.0.0, and refuses it on another build |
 | Mod 2.0.0, on the car | 2026-11-13: the pad switches on a short press with Qi pad on/off selected, and does not with another choice selected |
-| Mod 2.1.0, off the car | The timer rules (20 checks: minutes from the settings, never saved, 0, negative, over 60, empty, late guard, pad already off, replaced and cancelled countdowns); the package with `settings.json`; HMG-API's engine reads the stick. Not yet on the car |
+| Mod 2.1.0 | The timer rules (20 checks: minutes from the settings, never saved, 0, negative, over 60, empty, late guard, pad already off, replaced and cancelled countdowns); the package with `settings.json`; HMG-API's engine reads the stick. On the car: 2026-12-02, HMG-API 1.1.0, reported "works perfectly" |
 | Mod 2.0.1 | The same listener and service script as 2.0.0; `mod.json` gains `authors` and `repo`. On the car: switches the pad on HMG-API 1.1.0-rc.2 (2026-11-16) and on HMG-API 1.1.0 with NEMESIS 1.17.1 (2026-12-02), as reported from the test car |
 
 Not yet recorded: the first press after the car has been off overnight, after the head unit sleeps and wakes, and a long press with the choice selected.
