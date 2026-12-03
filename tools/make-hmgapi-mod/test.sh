@@ -331,6 +331,7 @@ check_nemesis() {
     check "README.md says NEMESIS refuses the package while the mod is installed" has "$DOCS_README" "NEMESIS refuses to install it while the HMG-API mod is installed"
     check "README.md no longer says both can be installed" has_not "$DOCS_README" "If the HMG-API mod is installed as well"
     check "the mod still names qipad.star in nemesis_conflicts" has "$MOD/mod.json" '"nemesis_conflicts": ["qipad.star"]'
+    check "README.md explains the driver's door pause (car run 2026-12-02)" has "$DOCS_README" "### Driver's door"
 }
 
 check_nemesis_build() {

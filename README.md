@@ -64,6 +64,13 @@ In the HMG-API app, open the Mods tab and pick Qi Pad Star Button: its settings 
 
 Only a star press that switches the pad **on** starts the timer. A star press that switches it off cancels it, and switching it on again starts a new one. Switching the pad on any other way (the car's own setup screen, at start-up) starts no timer. When the time is up the mod reads the pad first and switches it off only if it is still on. If the head unit was asleep or the car was off when the time ran out, the mod leaves the pad alone. The mod does not watch the pad between presses: if you switch it off and on again from the car's own setup screen while a timer runs, the timer from the last star press still switches it off at its time. Each step shows in the mod's log, including "settings not read" if the HMG-API service could not be asked.
 
+### Driver's door
+
+Opening the driver's door stops charging: the pad's light goes out, and it comes back when the door is closed. Kia's EV6 Features and Functions Guide says so ("If driver door is opened, charging will be disabled"). This is the car pausing the charge, not the mod: the Wireless Charging setting stays on. Tested on the test car on 2026-12-02:
+
+- With the door open, the listener still reads the pad as on, and a star press switches it off as usual.
+- A timer that runs out while the door is open still switches the pad off, so charging does not come back when the door is closed. If the timer has not run out, charging comes back when the door is closed.
+
 If the NEMESIS package `qipad.star` (the retired 1.0, or the 2.1.0 below) is on the head unit, uninstall it before step 1: NEMESIS Manager > Packages > Qi Pad Star Button > Uninstall (the entry with the id `qipad.star`). As long as its listener is there, the mod's listener waits and does nothing.
 
 If the pad does not switch: HMG-API app > Mods > Qi Pad Star Button, and scroll to Log. The listener's last lines are under "service stard" and say what it is doing.
