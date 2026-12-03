@@ -12,9 +12,10 @@ How to use it
   the star list (and an optional timer), use the HMG-API mod qipad-star instead:
   https://github.com/amc2002/hmgapi-qipad-star
 
-  If the HMG-API mod is installed too: installing this package stops the mod's listener,
-  HMG-API starts it again, and it then waits while this package is installed, so only one of
-  them switches the pad. If a press ever switches the pad twice, restart the head unit.
+  If HMG-API is on the head unit, uninstall the HMG-API mod qipad-star first (HMG-API app >
+  Mods > Qi Pad Star Button > Remove, then restart). NEMESIS refuses to install this package
+  while the mod is installed: HMG-API lists the mod in NEMESIS as hmgapi.qipad-star, marked
+  as not to be installed together with qipad.star, so only one of them ever switches the pad.
 
   With Android Auto running, the first press after it connects may briefly switch the audio
   to Bluetooth Audio and straight back: that is the car's own Phone Projection action.

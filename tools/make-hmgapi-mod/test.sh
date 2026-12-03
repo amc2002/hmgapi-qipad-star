@@ -323,6 +323,14 @@ check_nemesis() {
     check "nemesis: postinstall stops a running listener (the HMG-API mod's, which then waits)" has "$NEM/scripts/postinstall.sh" 'qipad-stard) kill "$PID"'
     check "nemesis: the mod waits on the jar this package installs" has "$MOD/svc/stard.sh" "OLD_JAR=$NEM_JAR"
     check "nemesis: README.txt says to use the HMG-API mod for a real star-list entry" has "$NEM/README.txt" "use the HMG-API mod"
+    # HMG-API lists the mod in NEMESIS with depends=!qipad.star (mod.json nemesis_conflicts), so
+    # NEMESIS refuses this package while the mod is installed (car, 2026-12-02): say so, and
+    # never claim the two can be installed together
+    check "nemesis: README.txt says to uninstall the HMG-API mod first" has "$NEM/README.txt" "uninstall the HMG-API mod qipad-star first"
+    check "nemesis: README.txt no longer says both can be installed" has_not "$NEM/README.txt" "installed too"
+    check "README.md says NEMESIS refuses the package while the mod is installed" has "$DOCS_README" "NEMESIS refuses to install it while the HMG-API mod is installed"
+    check "README.md no longer says both can be installed" has_not "$DOCS_README" "If the HMG-API mod is installed as well"
+    check "the mod still names qipad.star in nemesis_conflicts" has "$MOD/mod.json" '"nemesis_conflicts": ["qipad.star"]'
 }
 
 check_nemesis_build() {

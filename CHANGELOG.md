@@ -11,8 +11,9 @@ history of the NEMESIS package are in [docs/design.md](docs/design.md).
   it replaces in place.
 - The listener: an empty star choice, or `-` (what the package passes), means every short press counts and no timer
   starts. The HMG-API mod is unchanged.
-- Installing it stops a running listener, so a running HMG-API mod restarts and waits instead of switching the pad
-  as well.
+- NEMESIS refuses to install it while the HMG-API mod is installed (HMG-API lists the mod in NEMESIS with
+  `depends=...,!qipad.star`, from the mod's `nemesis_conflicts`; seen on the test car, 2026-12-02): remove the mod
+  first. Installing it also stops a running listener, as a backstop.
 
 ## 2.1.0 (2026-12-02)
 - **Timer** on the mod's HMG-API settings page: "Turn the pad off after a while" (off by default) and "Minutes (0-60)"

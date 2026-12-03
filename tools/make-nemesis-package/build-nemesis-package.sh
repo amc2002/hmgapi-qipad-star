@@ -82,6 +82,9 @@ Qi Pad Star Button $VERSION, NEMESIS package ($ID), for NEMESIS with LivePatch (
 without HMG-API. (Descriptor version 1.2: an older NEMESIS may refuse it; not tested.)
 
 INSTALL
+  0. Only if HMG-API is on the head unit with the mod qipad-star: remove the mod first
+     (HMG-API app > Mods > Qi Pad Star Button > Remove, then restart). NEMESIS refuses
+     to install this package while that mod is installed.
   1. Copy NEMESIS.data and the packages folder to the top level of a USB stick (FAT32 or
      exFAT). Nothing else from NEMESIS should be on the stick. Do not unzip packages/$ID.zip.
   2. Car on, in P. Plug the stick into the USB data port. NEMESIS asks whether to install the

@@ -82,7 +82,7 @@ For head units that run NEMESIS with LivePatch (1.17 or newer; an older NEMESIS 
 
 - Download `qipad.star-2.1.0-nemesis.zip` from the [NEMESIS package release](https://github.com/amc2002/hmgapi-qipad-star/releases/tag/nemesis-v2.1.0), or use the stick folder `install-sticks/nemesis-qipad-star-2.1.0/` (its `NEMESIS.data` and `packages` folder go at the top of a USB stick; NEMESIS asks to install it). Its `README.txt` has the steps.
 - Its descriptor is `version=1.2` (written for NEMESIS's LivePatch era). It writes nothing under `/system` and uses no LivePatch sections.
-- If the HMG-API mod is installed as well: installing this package stops the mod's listener, HMG-API starts it again, and it then waits while this package is installed, so only one of them switches the pad. If a press ever switches the pad twice, restart the head unit.
+- NEMESIS refuses to install it while the HMG-API mod is installed: HMG-API lists the mod in NEMESIS as `hmgapi.qipad-star`, and the mod's `nemesis_conflicts` (`qipad.star`) goes into that listing's `depends=` as `!qipad.star`. Turning the mod off is not enough; remove it in HMG-API first. The other way round, HMG-API itself installs the mod even while this package is there, and the mod's listener then waits until the package is uninstalled.
 - With Android Auto running, the first press after it connects may briefly switch the audio to Bluetooth Audio and straight back: that is the car's own Phone Projection action, seen on the test car with the 1.0 package.
 - After uninstalling it, set the steering wheel star back to the choice you want (Qi pad on/off, if you use the HMG-API mod).
 - Remove it: NEMESIS Manager > Packages > Qi Pad Star Button (`qipad.star`) > Uninstall.
