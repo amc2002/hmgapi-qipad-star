@@ -70,6 +70,7 @@ Opening the driver's door stops charging: the pad's light goes out, and it comes
 
 - With the door open, the listener still reads the pad as on, and a star press switches it off as usual.
 - A timer that runs out while the door is open still switches the pad off, so charging does not come back when the door is closed. If the timer has not run out, charging comes back when the door is closed.
+- It is not the NFC Digital Key: the test car has no Digital Key and pauses the same way. The guide ties charging to the Smart Key fob being detected inside with the doors closed ("the Smart Key Fob must be detected inside the vehicle"), and the pause is decided outside the head unit, so the mod cannot keep the pad charging with the door open.
 
 If the NEMESIS package `qipad.star` (the retired 1.0, or the 2.1.0 below) is on the head unit, uninstall it before step 1: NEMESIS Manager > Packages > Qi Pad Star Button > Uninstall (the entry with the id `qipad.star`). As long as its listener is there, the mod's listener waits and does nothing.
 
