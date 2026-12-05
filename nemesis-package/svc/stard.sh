@@ -1,9 +1,8 @@
 #!/system/bin/sh
 # Service "stard" of the NEMESIS package qipad.star: starts the star button listener.
 # NEMESIS runs this as root, restarts it if it stops, and stops it on uninstall.
-# This package has no star-list entry of its own: the wheel star stays on the car's Phone
-# Projection setting, and every short press switches the pad. For a "Qi pad on/off" entry in
-# the star list, use the HMG-API mod qipad-star instead.
+# 3.0.0: the package's LivePatch adds "Qi pad on/off" to the steering wheel star's list
+# (Setup > Button); a short press switches the pad only while that choice is selected.
 HERE=/data/nemesis/apps/qipad.star
 BUILD=CVEV.USA.0000.V015.012.260507
 DEVICE_NAME=daudio_wp_daudioplus_cvev_us
@@ -44,8 +43,8 @@ fi
 MODE=live
 [ -e "$HERE/dry-run" ] && MODE=dry
 
-# The last argument is the star choice to require; "-" means none: every short press counts.
-# ("-" rather than an empty argument, which might not survive app_process.)
+# The last argument is the star choice to require: the action the patched star list saves for
+# "Qi pad on/off". With any other choice the pad is left alone. (No timer: it reads HMG-API.)
 export CLASSPATH=$HERE/lib/stard.jar
 exec app_process /system/bin --nice-name=qipad-stard qipad.star.StarDaemon \
-    "$DEVICE_NAME" "$KEY_CODE" "$MAX_PRESS_MS" "$COOLDOWN_MS" "$MODE" -
+    "$DEVICE_NAME" "$KEY_CODE" "$MAX_PRESS_MS" "$COOLDOWN_MS" "$MODE" qipad.star.toggle

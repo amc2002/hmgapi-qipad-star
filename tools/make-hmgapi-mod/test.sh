@@ -301,7 +301,7 @@ sys.exit(0 if (m.get("id"), m.get("version"), m.get("uuid")) == ("qipad-star", s
 
 # ---- the NEMESIS package (nemesis-package/, tools/make-nemesis-package/)
 NEM=nemesis-package
-NEM_VERSION=2.1.0
+NEM_VERSION=3.0.0
 NEM_JAR=/data/nemesis/apps/qipad.star/lib/stard.jar
 NEM_CACHE=/data/dalvik-cache/data@nemesis@apps@qipad.star@lib@stard.jar@classes.dex
 check_nemesis() {
@@ -312,7 +312,8 @@ check_nemesis() {
     check "nemesis: it runs from NEMESIS's package folder" has "$S" 'HERE=/data/nemesis/apps/qipad.star'
     check "nemesis: it keeps the build check" has "$S" 'if [ "$(getprop ro.build.product)" != "$BUILD" ]; then'
     check "nemesis: ...for CVEV.USA.0000.V015.012.260507" has "$S" 'BUILD=CVEV.USA.0000.V015.012.260507'
-    check "nemesis: it starts the listener with six arguments, the last '-' (no star-choice check)" has "$S" '"$DEVICE_NAME" "$KEY_CODE" "$MAX_PRESS_MS" "$COOLDOWN_MS" "$MODE" -'
+    check "nemesis: it starts the listener with six arguments, the last its own star choice (3.0.0)" has "$S" '"$DEVICE_NAME" "$KEY_CODE" "$MAX_PRESS_MS" "$COOLDOWN_MS" "$MODE" qipad.star.toggle'
+    check "nemesis: ...not '-' any more (every press)" has_not "$S" '"$MODE" -'
     check "nemesis: it does not wait for its own jar" has_not "$S" 'OLD_JAR'
     for H in postinstall preuninstall; do
         F=$NEM/scripts/$H.sh
@@ -322,11 +323,22 @@ check_nemesis() {
     done
     check "nemesis: postinstall stops a running listener (the HMG-API mod's, which then waits)" has "$NEM/scripts/postinstall.sh" 'qipad-stard) kill "$PID"'
     check "nemesis: the mod waits on the jar this package installs" has "$MOD/svc/stard.sh" "OLD_JAR=$NEM_JAR"
-    check "nemesis: README.txt says to use the HMG-API mod for a real star-list entry" has "$NEM/README.txt" "use the HMG-API mod"
+    check "nemesis: README.txt says the package adds Qi pad on/off to the star list (3.0.0)" has "$NEM/README.txt" 'adds "Qi pad on/off" to the steering wheel star'"'"'s list'
+    check "nemesis: README.txt says 3.0.0 is not tested on a car" has "$NEM/README.txt" "NOT TESTED ON A CAR"
+    check "nemesis: README.txt no longer asks for Phone Projection" has_not "$NEM/README.txt" "Set the steering wheel star to Phone Projection"
+    check "nemesis: README.txt says to pick another star choice before uninstalling" has "$NEM/README.txt" "Before uninstalling, set the steering wheel star to another choice"
+    check "nemesis: README.txt says HMG-API must not be on the unit (depends !hmgapi)" has "$NEM/README.txt" "NEMESIS refuses to install it while HMG-API is installed"
+    # LivePatch (3.0.0): our patch sources only; the stock app stays on the build machine
+    LP=tools/make-nemesis-package/livepatch
+    check "nemesis: the patch script and our methods are in $LP" [ -f "$LP/apply_patch.py" -a -f "$LP/qipad_methods.smali" ]
+    check "nemesis: the only smali file in the repository is our methods" [ "$(git ls-files '*.smali' | tr -d '\r')" = "$LP/qipad_methods.smali" ]
+    check "nemesis: our methods file holds no class (only methods)" has_not "$LP/qipad_methods.smali" ".class "
+    check "nemesis: no porter pack or stock tree is in the repository" [ -z "$(git ls-files | grep -E '(_smali/|/fp/|\.delta$|\.res$|\.odex$|\.apk$)')" ]
+    check "nemesis: apply_patch.py passes its own checks" "$PY" "$(native_path "$ROOT/test/livepatch/test_apply_patch.py")"
+    check "README.md says the NEMESIS package 3.0.0 is not tested on a car" has "$DOCS_README" "not tested on a car"
     # HMG-API lists the mod in NEMESIS with depends=!qipad.star (mod.json nemesis_conflicts), so
-    # NEMESIS refuses this package while the mod is installed (car, 2026-12-02): say so, and
-    # never claim the two can be installed together
-    check "nemesis: README.txt says to uninstall the HMG-API mod first" has "$NEM/README.txt" "uninstall the HMG-API mod qipad-star first"
+    # NEMESIS refuses this package while the mod is installed (car, 2026-12-02), and 3.0.0 also refuses
+    # HMG-API itself (depends="!hmgapi"): never claim the two can be installed together
     check "nemesis: README.txt no longer says both can be installed" has_not "$NEM/README.txt" "installed too"
     check "README.md says NEMESIS refuses the package while the mod is installed" has "$DOCS_README" "NEMESIS refuses to install it while the HMG-API mod is installed"
     check "README.md no longer says both can be installed" has_not "$DOCS_README" "If the HMG-API mod is installed as well"
@@ -336,6 +348,10 @@ check_nemesis() {
 
 check_nemesis_build() {
     NB=$ROOT/tools/make-nemesis-package/build-nemesis-package.sh
+    if [ -z "${STOCK_SMALI:-}" ] || [ -z "${STOCK_APK_DIR:-}" ] || [ -z "${PORTER_CP:-}" ]; then
+        echo "SKIP nemesis build checks: set STOCK_SMALI, STOCK_APK_DIR and PORTER_CP (see build-nemesis-package.sh)"
+        return
+    fi
     NZIP=$ROOT/dist/qipad.star-$NEM_VERSION-nemesis.zip
     NSTICK=$ROOT/dist/nemesis-qipad-star-$NEM_VERSION
     T2=$(mktemp -d "${TMPDIR:-/tmp}/qipad-nemesis-test.XXXXXX") || { echo "FAIL nemesis: a work folder"; FAILS=$((FAILS + 1)); return; }
@@ -345,14 +361,34 @@ check_nemesis_build() {
     check "nemesis: the build exits 0" [ "$RC" -eq 0 ]
     check "nemesis: its last line is: STICK <folder>/nemesis-qipad-star-$NEM_VERSION" expr "$(printf '%s\n' "$OUT" | tail -n 1)" : "STICK ..*nemesis-qipad-star-$NEM_VERSION\$"
     NENT=$("$PY" -c 'import sys, zipfile; print("\n".join(zipfile.ZipFile(sys.argv[1]).namelist()))' "$(native_path "$NZIP")" 2>/dev/null | tr -d '\r' | LC_ALL=C sort | tr '\n' ' ')
-    check "nemesis: the zip holds exactly NEMESIS.data, README.txt, lib/stard.jar, the two hooks, svc/stard.sh" [ "$NENT" = "NEMESIS.data README.txt lib/stard.jar scripts/postinstall.sh scripts/preuninstall.sh svc/stard.sh " ]
+    check "nemesis: the zip holds exactly the 6 files of 2.1.0 and the 4 of the fingerprint pack" [ "$NENT" = "NEMESIS.data README.txt files/porter/delta/ButtonSettings.delta files/porter/fp/ButtonSettings.ids files/porter/fp/ButtonSettings.zip files/porter/ref/ButtonSettings.res lib/stard.jar scripts/postinstall.sh scripts/preuninstall.sh svc/stard.sh " ]
+    check "nemesis: the pack ships no stock code (no line in fp/ButtonSettings.zip is an instruction)" "$PY" -c '
+import io, re, sys, zipfile
+fp = zipfile.ZipFile(io.BytesIO(zipfile.ZipFile(sys.argv[1]).read("files/porter/fp/ButtonSettings.zip")))
+op = re.compile(rb"^\s+(invoke-|const|[is]get|[is]put|aget|aput|return|move|if-|goto|new-|check-cast|throw|\.line )", re.M)
+bad = [n for n in fp.namelist() if op.search(fp.read(n))]
+sys.exit(1 if bad or len(fp.namelist()) < 1000 else 0)' "$(native_path "$NZIP")"
+    check "nemesis: the delta holds our row text and action" "$PY" -c '
+import sys, zipfile
+d = zipfile.ZipFile(sys.argv[1]).read("files/porter/delta/ButtonSettings.delta")
+sys.exit(0 if b"Qi pad on/off" in d and b"qipad.star.toggle" in d and b"addQiPadRow" in d else 1)' "$(native_path "$NZIP")"
+    check "nemesis: the build ran porter's port of the pack on the captured stock odex, with no conflict" says "$OUT" "port check: ButtonSettings ok"
     check "nemesis: NEMESIS.data has every descriptor field" "$PY" -c '
 import sys, zipfile
 d = zipfile.ZipFile(sys.argv[1]).read("NEMESIS.data").decode("utf-8")
-want = ["[nemesis]", "version=1.2", "id=qipad.star", "name=Qi Pad Star Button", "type=service", "package-version=" + sys.argv[2],
+want = ["[nemesis]", "version=1.3", "id=qipad.star", "name=Qi Pad Star Button", "type=application,service",
+        "package-version=" + sys.argv[2], "depends=\"!hmgapi\"",
         "os=\"CVEV.USA.0000.V015.012.260507\"", "models=\"any\"", "postinstall=scripts/postinstall.sh",
-        "preuninstall=scripts/preuninstall.sh", "[service.0]", "name=stard", "kind=sh", "path=svc/stard.sh", "uid=root", "mode=restart"]
+        "preuninstall=scripts/preuninstall.sh", "[patch.1]", "target=/system/app/ButtonSettings.odex", "engine=dex",
+        "pack=files/porter", "app=ButtonSettings", "stop=com.android.buttonsettings",
+        "[service.0]", "name=stard", "kind=sh", "path=svc/stard.sh", "uid=root", "mode=restart"]
 lines = [l.strip() for l in d.splitlines()]
+short = [l for l in lines if l.startswith("short-desc=")]
+detail = [l for l in lines if l.startswith("detailed-desc=")]
+change = [l for l in lines if l.startswith("changelog=")]
+if not (short and len(short[0]) - len("short-desc=") - 2 <= 64 and detail and len(detail[0]) - len("detailed-desc=") - 2 <= 256
+        and change and len(change[0]) - len("changelog=") - 2 <= 64):
+    sys.exit(1)
 sys.exit(0 if all(w in lines for w in want) and "\r" not in d else 1)' "$(native_path "$NZIP")" "$NEM_VERSION"
     check "nemesis: svc/stard.sh in the zip is byte-identical to the source" "$PY" -c '
 import sys, zipfile

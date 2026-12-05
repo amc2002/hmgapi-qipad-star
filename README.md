@@ -2,7 +2,7 @@
 
 A head unit mod for the Kia EV6 that lets the steering wheel star button switch the wireless phone charging pad on and off. One press, no menu.
 
-It is an [HMG-API](https://github.com/Open-HMG/HMG-API) mod, `qipad-star`. For head units with NEMESIS and no HMG-API there is also a NEMESIS package, `qipad.star` (see "NEMESIS without HMG-API" below).
+It is an [HMG-API](https://github.com/Open-HMG/HMG-API) mod, `qipad-star`. For head units with NEMESIS and no HMG-API there is also a NEMESIS package, `qipad.star`; its 3.0.0, a pre-release not tested on a car, adds the same "Qi pad on/off" star entry through NEMESIS's LivePatch (see "NEMESIS without HMG-API" below).
 
 **Current version: 2.1.0** ([download](https://github.com/amc2002/hmgapi-qipad-star/releases/latest)). It adds an optional timer: the pad switches itself off a set number of minutes after a star press switched it on (see "Timer" below). Installed on the test car (HMG-API 1.1.0) on 2026-12-02 and reported working. Version history: [CHANGELOG.md](CHANGELOG.md). 2.0.0 was tested on a 2023 Kia EV6 GT-Line AWD (US) with HMG-API 1.1.0-beta.1: a short press of the steering wheel star switches the pad, and only while the star is set to "Qi pad on/off" in the car's Setup > Button menu.
 
@@ -84,18 +84,26 @@ NEMESIS Manager lists the mod as well, with the id `hmgapi.qipad-star`: HMG-API 
 
 ### NEMESIS without HMG-API (package `qipad.star`)
 
-For head units that run NEMESIS with LivePatch (1.17 or newer; an older NEMESIS may refuse the descriptor `version=1.2`, not tested) and not HMG-API, there is a NEMESIS package, `qipad.star` 2.1.0, built from the same listener. It has no entry of its own in the star list: set the steering wheel star to **Phone Projection** (Setup > Button), and every short press of the steering wheel star switches the pad. It has no timer.
+For head units that run NEMESIS and not HMG-API there is a NEMESIS package, `qipad.star`, built from the same listener. It has no timer.
 
-**For a real "Qi pad on/off" entry in the star list, use the HMG-API mod.**
+**3.0.0 (pre-release, not tested on a car): a real "Qi pad on/off" entry.** A NEMESIS LivePatch adds "Qi pad on/off" to the end of the steering wheel star's list (Setup > Button), as the HMG-API mod does. With it selected, a short press of the steering wheel star switches the pad; with any other choice the pad is left alone. 3.0.0 has been built and checked on a computer only: porter, NEMESIS's own dex engine, ports the patch onto the stock `ButtonSettings.odex` of the test car's software with no conflict. It has not run on a car yet; a tester's report decides whether it becomes the main release. The stick folder's `README.txt` lists the checks to make on the car.
+
+- It needs NEMESIS 1.17.2 or newer: the patch is a fingerprint pack (descriptor `version=1.3`), which holds hashes of the car's code and our own changes, and none of the car's code.
+- Nothing under `/system` is written: NEMESIS builds the patched app on `/data`, mounts it over the stock file, and takes it away on uninstall. NEMESIS asks for a restart after installing or uninstalling.
+- The entry's text is English only, and while it is selected the panel next to the list shows None's header and picture (a dex patch cannot add the app's own text or pictures).
+- NEMESIS refuses to install it while HMG-API is installed (`depends="!hmgapi"`): HMG-API changes the same star list. On a unit with HMG-API, use the HMG-API mod.
+- Coming from 2.1.0: select "Qi pad on/off" instead of Phone Projection after the update.
+- Before uninstalling, set the steering wheel star to another choice. Remove it: NEMESIS Manager > Packages > Qi Pad Star Button (`qipad.star`) > Uninstall.
+
+**2.1.0 (tested): star on Phone Projection.** It has no entry of its own in the star list: set the steering wheel star to **Phone Projection** (Setup > Button), and every short press of the steering wheel star switches the pad.
 
 - Download `qipad.star-2.1.0-nemesis.zip` from the [NEMESIS package release](https://github.com/amc2002/hmgapi-qipad-star/releases/tag/nemesis-v2.1.0), or use the stick folder `install-sticks/nemesis-qipad-star-2.1.0/` (its `NEMESIS.data` and `packages` folder go at the top of a USB stick; NEMESIS asks to install it). Its `README.txt` has the steps.
-- Its descriptor is `version=1.2` (written for NEMESIS's LivePatch era). It writes nothing under `/system` and uses no LivePatch sections.
+- Its descriptor is `version=1.2` (NEMESIS with LivePatch, 1.17 or newer; an older NEMESIS may refuse it, not tested). It writes nothing under `/system` and uses no LivePatch sections.
 - NEMESIS refuses to install it while the HMG-API mod is installed: HMG-API lists the mod in NEMESIS as `hmgapi.qipad-star`, and the mod's `nemesis_conflicts` (`qipad.star`) goes into that listing's `depends=` as `!qipad.star`. Turning the mod off is not enough; remove it in HMG-API first. The other way round, HMG-API itself installs the mod even while this package is there, and the mod's listener then waits until the package is uninstalled.
 - With Android Auto running, the first press after it connects may briefly switch the audio to Bluetooth Audio and straight back: that is the car's own Phone Projection action, seen on the test car with the 1.0 package.
 - After uninstalling it, set the steering wheel star back to the choice you want (Qi pad on/off, if you use the HMG-API mod).
-- Remove it: NEMESIS Manager > Packages > Qi Pad Star Button (`qipad.star`) > Uninstall.
 
-Up to version 1.0 this project was only this NEMESIS package; [docs/design.md](docs/design.md), section 11, tells that story. 2.1.0 replaces 1.0 in place (same id).
+Up to version 1.0 this project was only this NEMESIS package; [docs/design.md](docs/design.md), section 11, tells that story. 2.1.0 replaced 1.0 in place, and 3.0.0 replaces 2.1.0 (same id).
 
 ## What is in this repository
 
@@ -105,10 +113,10 @@ Up to version 1.0 this project was only this NEMESIS package; [docs/design.md](d
 | `hmgapi-mod/qipad-star/` | The mod: `mod.json`, `settings.json` and the service script `svc/stard.sh` |
 | `nemesis-package/` | The NEMESIS package `qipad.star`: its service script, install hooks and README |
 | `src/` | The listener (`StarDaemon.java`), built into the mod as `lib/stard.jar` |
-| `test/` | The listener's checks (`StarDaemonTest.java`, `PadTimerTest.java`) |
+| `test/` | The listener's checks (`StarDaemonTest.java`, `PadTimerTest.java`) and the patch script's (`livepatch/test_apply_patch.py`) |
 | `install-sticks/` | Built install sticks, ready to copy to a USB stick |
 | `tools/make-hmgapi-mod/` | The build script that compiles the listener and signs and packs the mod with HMG-API's mod SDK, and the checks for both packages (`test.sh`) |
-| `tools/make-nemesis-package/` | The build script for the NEMESIS package |
+| `tools/make-nemesis-package/` | The build script for the NEMESIS package, and in `livepatch/` the star-list patch: our two methods (`qipad_methods.smali`) and the script that adds them to a stock tree (`apply_patch.py`). The stock app is not in this repository; the build reads it from the car's files (see the top of the build script) |
 | `tools/capture-stick/` | Read-only USB kit that records the head unit log while the setting is flipped on the screen, and copies the framework files needed to look up the method numbers |
 | `tools/read-stick/` | Read-only USB kit that asks the service for the current pad value |
 | `tools/write-stick/` | USB kit that makes exactly one write (the other value), reads it back, and saves a short log |

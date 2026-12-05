@@ -3,6 +3,23 @@
 Qi Pad Star Button. Test details for every version are in [docs/research.md](docs/research.md); the design and the
 history of the NEMESIS package are in [docs/design.md](docs/design.md).
 
+## NEMESIS package `qipad.star` 3.0.0 (pre-release, not tested on a car)
+- A real "Qi pad on/off" entry at the end of the steering wheel star's list (Setup > Button), as in the HMG-API mod,
+  at the request of NEMESIS's developer. A NEMESIS LivePatch (`[patch.1]`, dex engine) adds two methods and two calls
+  to the car's ButtonSettings app (`CustomButtonSettingSWRC`): an item with the action `qipad.star.toggle` in
+  `onCreate`, and its row in `initList`. Our code is in `tools/make-nemesis-package/livepatch/`.
+- The pack is a fingerprint pack (`porter pack --fp`, descriptor `version=1.3`, NEMESIS 1.17.2 or newer): hashes of
+  the car's code and our changes, none of the car's code.
+- The listener is started with the star choice `qipad.star.toggle`: a short press switches the pad only while
+  "Qi pad on/off" is selected. No timer (it reads HMG-API's settings); the listener now runs the timer only for
+  HMG-API's own choices (`hmgapi.`), so the HMG-API mod is unchanged.
+- `depends="!hmgapi"`: NEMESIS refuses it while HMG-API is installed (HMG-API changes the same star list).
+- Checked on a computer only: porter ports the pack onto the test car's stock `ButtonSettings.odex` with no conflict.
+  Two build notes: porter needs `-Dline.separator=\n` on Windows (its smali text and hashes use `\n`), and
+  `initList`'s `0x7fffffff` is written in decimal, because porter reads every `0x7f` + 6 hex digits in a ported
+  method as a resource id.
+- 2.1.0 users: select "Qi pad on/off" instead of Phone Projection after the update.
+
 ## NEMESIS package `qipad.star` 2.1.0 (2026-12-02)
 - For NEMESIS with LivePatch (1.17 or newer; an older NEMESIS may refuse descriptor 1.2, not tested) without HMG-API, at the request of NEMESIS's developer. The same listener, run with no
   star choice: with the steering wheel star on Phone Projection, every short press switches the pad. No star-list

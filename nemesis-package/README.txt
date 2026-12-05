@@ -1,31 +1,44 @@
-Qi Pad Star Button (NEMESIS package qipad.star)
+Qi Pad Star Button 3.0.0 (NEMESIS package qipad.star)
 
-Switches the front wireless charging pad from the steering wheel star button, on a 2023 US
-Kia EV6 (head unit software CVEV.USA.0000.V015.012.260507), with NEMESIS and no HMG-API.
+NOT TESTED ON A CAR. This version is a pre-release: it was built and checked
+on a computer against the stock files of one head unit, but it has not run on
+a car yet. Version 2.1.0 (star on Phone Projection) is the tested one.
+
+Switches the front wireless charging pad from the steering wheel star button,
+on a 2023 US Kia EV6 (head unit software CVEV.USA.0000.V015.012.260507), with
+NEMESIS and no HMG-API.
 
 How to use it
-  Set the steering wheel star to Phone Projection (Setup > Button). Then every short press of
-  the steering wheel star switches the pad on or off. A long press is left to the car, and the
-  dash star is ignored.
+  The package adds "Qi pad on/off" to the steering wheel star's list
+  (Setup > Button), at the end of the list. Select it. Then a short press of
+  the steering wheel star switches the pad on or off. With any other choice
+  the pad is left alone. A long press is left to the car, and the dash star
+  is ignored.
 
-  This package adds no entry of its own to the star list. For a real "Qi pad on/off" entry in
-  the star list (and an optional timer), use the HMG-API mod qipad-star instead:
-  https://github.com/amc2002/hmgapi-qipad-star
+  The new entry's text is English only. While it is selected, the panel next
+  to the list shows the same header and picture as None.
 
-  If HMG-API is on the head unit, uninstall the HMG-API mod qipad-star first (HMG-API app >
-  Mods > Qi Pad Star Button > Remove, then restart). NEMESIS refuses to install this package
-  while the mod is installed: HMG-API lists the mod in NEMESIS as hmgapi.qipad-star, marked
-  as not to be installed together with qipad.star, so only one of them ever switches the pad.
+  Coming from 2.1.0: the star was on Phone Projection, and every press
+  switched the pad. After the update, select "Qi pad on/off" instead.
 
-  With Android Auto running, the first press after it connects may briefly switch the audio
-  to Bluetooth Audio and straight back: that is the car's own Phone Projection action.
+  NEMESIS refuses to install it while HMG-API is installed (HMG-API changes
+  the same settings screen). On a unit with HMG-API, use the HMG-API mod
+  qipad-star instead: https://github.com/amc2002/hmgapi-qipad-star
 
-  After uninstalling, set the steering wheel star back to the choice you want.
+  Before uninstalling, set the steering wheel star to another choice.
 
-Needs NEMESIS with LivePatch (1.17 or newer). The package's descriptor is version 1.2; an older
-NEMESIS may refuse it (not tested).
+How it works
+  A NEMESIS LivePatch (dex engine) adds the entry to the car's Button
+  settings app, /system/app/ButtonSettings.odex. Nothing under /system is
+  written: NEMESIS builds a patched copy on /data and mounts it over the
+  stock file, and uninstalling takes it away. The patch is a fingerprint
+  pack (descriptor version 1.3): it holds no code from the car, only
+  hashes of it and our own changes. NEMESIS asks for a restart after
+  installing.
 
-It writes nothing under /system and uses no LivePatch sections.
+Needs NEMESIS 1.17.2 or newer (fingerprint packs, descriptor 1.3, came in
+1.17.2; an older NEMESIS refuses the package).
+
 The service is qipad.star/stard (NEMESIS Manager > Services). Its log is
 /data/nemesis/logs/qipad.star/stard.log on the head unit.
 Source and license (AGPL-3.0): https://github.com/amc2002/hmgapi-qipad-star

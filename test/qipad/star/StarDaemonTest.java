@@ -49,6 +49,13 @@ public final class StarDaemonTest {
         check("'-' (NEMESIS package) means no choice: every press counts", StarDaemon.starAllows("anything", "-"));
         check("'-' means no timer", !StarDaemon.timerAllowed("-"));
 
+        // NEMESIS package 3.0.0 (LivePatch): its own star choice; only that choice counts, and no timer (the timer
+        // reads HMG-API's mod settings, which a NEMESIS-only unit does not have).
+        final String n = "qipad.star.toggle";
+        check("3.0.0's choice: only that choice counts", StarDaemon.starAllows(n, n) && !StarDaemon.starAllows(w, n)
+                && !StarDaemon.starAllows("com.mobis.intent.action.SWRC_CUSTOM_SHORTCUT", n));
+        check("3.0.0's choice: no timer", !StarDaemon.timerAllowed(n));
+
         System.exit(fails == 0 ? 0 : 1);
     }
 }

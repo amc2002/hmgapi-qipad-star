@@ -249,9 +249,12 @@ public final class StarDaemon {
         return wanted == null || wanted.isEmpty() || "-".equals(wanted);
     }
 
-    /** The timer reads HMG-API's settings, so it runs only for the HMG-API mod (a wanted star choice is given). */
+    /**
+     * The timer reads HMG-API's mod settings, so it runs only for the HMG-API mod, whose star choice HMG-API names
+     * "hmgapi.star.&lt;mod&gt;.&lt;key&gt;". The NEMESIS package (no choice, or 3.0.0's "qipad.star.toggle") has no timer.
+     */
     static boolean timerAllowed(String wanted) {
-        return !noChoice(wanted);
+        return !noChoice(wanted) && wanted.startsWith("hmgapi.");
     }
 
     /**
