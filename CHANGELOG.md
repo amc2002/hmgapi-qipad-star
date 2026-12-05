@@ -17,7 +17,9 @@ history of the NEMESIS package are in [docs/design.md](docs/design.md).
 - Checked on a computer only: porter ports the pack onto the test car's stock `ButtonSettings.odex` with no conflict.
   Two build notes: porter needs `-Dline.separator=\n` on Windows (its smali text and hashes use `\n`), and
   `initList`'s `0x7fffffff` is written in decimal, because porter reads every `0x7f` + 6 hex digits in a ported
-  method as a resource id.
+  method as a resource id. Both were reported to NEMESIS's developer and fixed in porter for NEMESIS 1.17.3
+  (hmg_nemesis 95972a1). The decimal constant stays while this package supports NEMESIS 1.17.2, because the port
+  runs on the unit with that unit's porter.
 - 2.1.0 users: select "Qi pad on/off" instead of Phone Projection after the update.
 
 ## NEMESIS package `qipad.star` 2.1.0 (2026-12-02)
