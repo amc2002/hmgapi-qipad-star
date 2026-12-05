@@ -48,7 +48,10 @@ app).
 - The row text is English only, the row is last in the list, and the right-hand panel shows None's header and picture
   while it is selected (a dex patch cannot add resources).
 - Untested on a car. The README and release say so. Open on the car: which of the app's two list layouts the unit
-  uses; whether a profile sync or switch puts the key back to None; the porter port and NEMESIS's log.
+  uses; whether a profile sync or switch puts the key back to None (build review, 2026-12-05: the tap handler's
+  `userKeyUpload` stores an unknown action as mode 0x10, None's, in the profile sync value); whether the framework's
+  `ModeManager.setKey(5, action)` accepts an action it does not know (the app ignores its boolean result); the
+  porter port and NEMESIS's log.
 
 ## Car checks (for the tester)
 1. After install and the reboot NEMESIS asks for: Setup > Button > steering wheel star lists "Qi pad on/off" (last).

@@ -145,6 +145,9 @@ check("v3 that is not isAdd stops the tool", rc != 0 and got5 is None)
 rc, got6, err = run(SAMPLE.replace("const v6, 0x7fffffff", "const v6, 0x7fffffff\n    const v2, 0x7ffffffe"))
 check("another non-resource 0x7f value in initList stops the tool", rc != 0 and got6 is None)
 
+rc, got8, err = run(SAMPLE.replace("    :goto_57\n", "    :goto_57\n    const v1, 0x7ffffff0\n"))
+check("a non-resource 0x7f value in onCreate stops the tool (porter ports onCreate too)", rc != 0 and got8 is None)
+
 rc, got7, err = run(got)
 check("an already patched class is refused", rc != 0 and got7 is None and "already patched" in err)
 

@@ -58,7 +58,7 @@ def patch(text, methods):
     if len(hits) != 1:
         die("initList: expected one 'list counts = ' line, found %d" % len(hits))
     label = None
-    for i in range(hits[0] - 1, max(s, hits[0] - 8), -1):
+    for i in range(hits[0] - 1, max(s, hits[0] - 12), -1):
         if re.match(r"^\s*:cond_[0-9a-f]+\s*$", lines[i]):
             label = i
             break
@@ -78,10 +78,14 @@ def patch(text, methods):
     if len(maxv) != 1:
         die("initList: expected one 'const vN, 0x7fffffff', found %d" % len(maxv))
     lines[maxv[0]] = lines[maxv[0]].replace("0x7fffffff", "2147483647")
-    rest = [l for l in lines[s:e] if re.search(r"(?<![A-Za-z0-9_])0x7f[0-9a-f]{6}(?![A-Za-z0-9_])", l)
-            and not re.search(r"0x7f0[0-9a-f]{5}", l)]
-    if rest:
-        die("initList: other 0x7f values that are not resource ids: %s" % rest)
+    # porter ports both edited methods: neither may hold another 0x7f value that is not a resource id
+    # (this app's resource types are 0x01-0x0f, so its ids start 0x7f0; porter's port check has the last word)
+    for name, (ms, me) in (("onCreate", method_span(lines, ".method protected onCreate(Landroid/os/Bundle;)V")),
+                           ("initList", (s, e))):
+        rest = [l.strip() for l in lines[ms:me] if re.search(r"(?<![A-Za-z0-9_])0x7f[0-9a-f]{6}(?![A-Za-z0-9_])", l)
+                and not re.search(r"0x7f0[0-9a-f]{5}", l)]
+        if rest:
+            die("%s: 0x7f values that are not resource ids: %s" % (name, rest))
 
     # insert from the bottom up so the earlier index stays valid
     for at, add in sorted([(two + 1, ["", CALL_ROW]), (one, [CALL_ITEM, ""])], reverse=True):

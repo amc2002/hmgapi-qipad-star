@@ -348,8 +348,8 @@ check_nemesis() {
 
 check_nemesis_build() {
     NB=$ROOT/tools/make-nemesis-package/build-nemesis-package.sh
-    if [ -z "${STOCK_SMALI:-}" ] || [ -z "${STOCK_APK_DIR:-}" ] || [ -z "${PORTER_CP:-}" ]; then
-        echo "SKIP nemesis build checks: set STOCK_SMALI, STOCK_APK_DIR and PORTER_CP (see build-nemesis-package.sh)"
+    if [ -z "${STOCK_SMALI:-}" ] || [ -z "${STOCK_APK_DIR:-}" ] || [ -z "${PORTER_CP:-}" ] || [ -z "${FRAMEWORK_DIR:-}" ]; then
+        echo "SKIP nemesis build checks: set STOCK_SMALI, STOCK_APK_DIR, PORTER_CP and FRAMEWORK_DIR (see build-nemesis-package.sh)"
         return
     fi
     NZIP=$ROOT/dist/qipad.star-$NEM_VERSION-nemesis.zip

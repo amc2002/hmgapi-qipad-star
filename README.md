@@ -92,7 +92,8 @@ For head units that run NEMESIS and not HMG-API there is a NEMESIS package, `qip
 - Nothing under `/system` is written: NEMESIS builds the patched app on `/data`, mounts it over the stock file, and takes it away on uninstall. NEMESIS asks for a restart after installing or uninstalling.
 - The entry's text is English only, and while it is selected the panel next to the list shows None's header and picture (a dex patch cannot add the app's own text or pictures).
 - NEMESIS refuses to install it while HMG-API is installed (`depends="!hmgapi"`): HMG-API changes the same star list. On a unit with HMG-API, use the HMG-API mod.
-- Coming from 2.1.0: select "Qi pad on/off" instead of Phone Projection after the update.
+- Coming from 2.1.0: select "Qi pad on/off" instead of Phone Projection after the update. 3.0.0 needs NEMESIS 1.17.2 or newer; 2.1.0 also accepted 1.17 and 1.17.1.
+- Open questions for the first car test: whether the choice survives a restart and a driver profile switch (the app's profile sync, `userKeyUpload`, stores a choice it does not know as None's mode, 0x10), and whether the car's own key handling (`ModeManager.setKey(5, ...)`, whose result the app ignores) accepts the new choice. On HMG-API the same choice is saved the same way, but HMG-API also hooks the key handling.
 - Before uninstalling, set the steering wheel star to another choice. Remove it: NEMESIS Manager > Packages > Qi Pad Star Button (`qipad.star`) > Uninstall.
 
 **2.1.0 (tested): star on Phone Projection.** It has no entry of its own in the star list: set the steering wheel star to **Phone Projection** (Setup > Button), and every short press of the steering wheel star switches the pad.

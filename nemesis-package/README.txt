@@ -20,6 +20,12 @@ How to use it
 
   Coming from 2.1.0: the star was on Phone Projection, and every press
   switched the pad. After the update, select "Qi pad on/off" instead.
+  3.0.0 needs NEMESIS 1.17.2 or newer; 2.1.0 also accepted 1.17 and 1.17.1.
+
+  Open questions for the first car test: whether the car keeps the new
+  choice after a restart or a driver profile switch (its profile sync
+  stores a choice it does not know as None), and whether the car's own
+  key handling accepts the new choice at all.
 
   NEMESIS refuses to install it while HMG-API is installed (HMG-API changes
   the same settings screen). On a unit with HMG-API, use the HMG-API mod
