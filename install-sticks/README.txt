@@ -18,7 +18,8 @@ nemesis-qipad-star-3.0.0 PRE-RELEASE, NOT TESTED ON A CAR. The NEMESIS package q
                        "Qi pad on/off" to the steering wheel star's list, and a short press
                        switches the pad while it is selected. Copy NEMESIS.data and the
                        packages folder to the top of a USB stick; NEMESIS asks to install it.
-                       Its README.txt lists the checks to make on the car. Built 2026-12-05.
+                       Its README.txt lists the checks to make on the car. No timer yet
+                       (one to match the HMG-API mod's is planned). Built 2026-12-05.
 
 The same packages are attached to the GitHub releases (v2.1.0, nemesis-v2.1.0 and the
 pre-release nemesis-v3.0.0).

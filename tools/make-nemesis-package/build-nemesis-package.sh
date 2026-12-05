@@ -167,6 +167,9 @@ INSTALL
      list).
   4. Short-press the steering wheel star: the pad switches.
 
+  No timer yet: a timer to match the HMG-API mod's is in the planning
+  stage for a later version.
+
 CAR CHECKS (please report each one)
   1. After the restart, the steering wheel star's list ends with
      "Qi pad on/off".

@@ -18,6 +18,10 @@ How to use it
   The new entry's text is English only. While it is selected, the panel next
   to the list shows the same header and picture as None.
 
+  No timer yet: a timer to match the HMG-API mod's (the pad switches
+  itself off a set time after a star press switched it on) is in the
+  planning stage for a later version.
+
   Coming from 2.1.0: the star was on Phone Projection, and every press
   switched the pad. After the update, select "Qi pad on/off" instead.
   3.0.0 needs NEMESIS 1.17.2 or newer; 2.1.0 also accepted 1.17 and 1.17.1.

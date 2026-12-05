@@ -84,7 +84,7 @@ NEMESIS Manager lists the mod as well, with the id `hmgapi.qipad-star`: HMG-API 
 
 ### NEMESIS without HMG-API (package `qipad.star`)
 
-For head units that run NEMESIS and not HMG-API there is a NEMESIS package, `qipad.star`, built from the same listener. It has no timer.
+For head units that run NEMESIS and not HMG-API there is a NEMESIS package, `qipad.star`, built from the same listener. It has no timer yet: a timer to match the HMG-API mod's is in the planning stage for a later version.
 
 **3.0.0 (pre-release, not tested on a car): a real "Qi pad on/off" entry.** A NEMESIS LivePatch adds "Qi pad on/off" to the end of the steering wheel star's list (Setup > Button), as the HMG-API mod does. With it selected, a short press of the steering wheel star switches the pad; with any other choice the pad is left alone. 3.0.0 has been built and checked on a computer only: porter, NEMESIS's own dex engine, ports the patch onto the stock `ButtonSettings.odex` of the test car's software with no conflict. It has not run on a car yet; a tester's report decides whether it becomes the main release. The stick folder's `README.txt` lists the checks to make on the car.
 
