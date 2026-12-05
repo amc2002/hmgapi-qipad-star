@@ -13,6 +13,14 @@ nemesis-qipad-star-2.1.0 The NEMESIS package qipad.star, for NEMESIS without HMG
                        for those). Copy NEMESIS.data and the packages folder to the top of a
                        USB stick; NEMESIS asks to install it. Built 2026-12-02.
 
-The same packages are attached to the GitHub releases (v2.1.0 and nemesis-v2.1.0).
+nemesis-qipad-star-3.0.0 PRE-RELEASE, NOT TESTED ON A CAR. The NEMESIS package qipad.star 3.0.0,
+                       for NEMESIS 1.17.2 or newer without HMG-API: a LivePatch adds
+                       "Qi pad on/off" to the steering wheel star's list, and a short press
+                       switches the pad while it is selected. Copy NEMESIS.data and the
+                       packages folder to the top of a USB stick; NEMESIS asks to install it.
+                       Its README.txt lists the checks to make on the car. Built 2026-12-05.
+
+The same packages are attached to the GitHub releases (v2.1.0, nemesis-v2.1.0 and the
+pre-release nemesis-v3.0.0).
 Built with tools/make-hmgapi-mod/build-hmgapi-mod.sh and
 tools/make-nemesis-package/build-nemesis-package.sh. Design: docs/design.md.
